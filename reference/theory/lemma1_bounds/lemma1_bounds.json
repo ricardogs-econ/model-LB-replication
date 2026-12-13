@@ -1,5 +1,5 @@
 {
- "statement": "Lemma 1 (lem:design): eqs. qd-step, Gram-exact, Gram-qd and Gram-bounds, with proof steps (a)-(e) of supplement S2",
+ "statement": "Lemma 1: equations (7)-(10) of the article, with the proof steps (a)-(e) of Section S2.2 of the supplement",
  "arithmetic": "exact rational (fractions.Fraction); spectral-norm bounds decided by positive definiteness of x I -/+ D",
  "designs": {
   "n": 3004,
@@ -71,9 +71,9 @@
   "list_format": "one line per design: T;tau_1 ... tau_m;cbar"
  },
  "checks": {
-  "qd_step": "z_jt = 1{t = tau_j + 1} - (cbar/T) 1{t > tau_j + 1} (eq. qd-step)",
-  "gram_exact": "(G_T)_jj = 1 + cbar^2 (T - tau_j - 1)/T^2, (G_T)_jk = -cbar/T + cbar^2 (T - tau_max(j,k) - 1)/T^2 (eq. Gram-exact)",
-  "expansion": "G_T - I - B/T in [-cbar^2/T^2, 0] entrywise and |B_jk| <= |cbar| + cbar^2, lambda_j T - tau_j in {0, 1/2, 999/1000} (eq. Gram-qd)",
+  "qd_step": "z_jt = 1{t = tau_j + 1} - (cbar/T) 1{t > tau_j + 1} (equation (7) of the article)",
+  "gram_exact": "(G_T)_jj = 1 + cbar^2 (T - tau_j - 1)/T^2, (G_T)_jk = -cbar/T + cbar^2 (T - tau_max(j,k) - 1)/T^2 (equation (8) of the article)",
+  "expansion": "G_T - I - B/T in [-cbar^2/T^2, 0] entrywise and |B_jk| <= |cbar| + cbar^2, lambda_j T - tau_j in {0, 1/2, 999/1000} (equation (9) of the article)",
   "a_diagonal": "D_jj in [0, cbar^2/T), D_00 > 0 (proof step a)",
   "b_offdiag": "D_jk in [|cbar|/T, (|cbar| + cbar^2)/T), j != k (proof step b)",
   "c_trace": "0 < tr D < (m + 1) cbar^2/T (proof step c)",

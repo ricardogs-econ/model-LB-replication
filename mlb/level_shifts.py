@@ -1,14 +1,14 @@
 """Robust tests for level shifts: Harvey, Leybourne and Taylor (2010) and
 Carrion-i-Silvestre and Gadea (2023).
 
-A line-by-line port of the MATLAB functions distributed by Carrion-i-Silvestre and
+A line-by-line translation of the MATLAB functions distributed by Carrion-i-Silvestre and
 Gadea with their article (J.L. Carrion-i-Silvestre and M.D. Gadea, "Testing for
 multiple level shifts with an integrated or stationary noise component", Journal of
 Applied Econometrics 38(6), 2023, 801-819; folder functions_empirical of their
 replication files), which also hold their implementation of the procedure of
 D.I. Harvey, S.J. Leybourne and A.M.R. Taylor, "Robust methods for detecting multiple
 level breaks in autocorrelated time series", Journal of Econometrics 157, 2010,
-342-358. The function names are those of the MATLAB files, in lower case:
+342-358. Each MATLAB file and the function that translates it here:
 
   HLT_test_empirical.m           hlt_test
   locate_breaks_HLT.m            locate_breaks_hlt
@@ -27,9 +27,11 @@ level breaks in autocorrelated time series", Journal of Econometrics 157, 2010,
 
 Break points are the authors' T_B: the 1-based position of the last observation of the
 old regime; the first observation of the new regime is T_B + 1, and in calendar years
-tau = years[T_B] (0-based indexing of the year vector).
+tau = years[T_B] (0-based indexing of the year vector). locate_breaks_hlt and
+locate_breaks_bp return years[T_B - 1], the year of the last observation of the old
+regime.
 
-Numerical choices of the MATLAB code, kept here:
+Numerical choices of the MATLAB code that this module reproduces:
   * round() is MATLAB's (halves away from zero), see matlab_round;
   * max/min return the FIRST index on ties (np.argmax/np.argmin do the same);
   * the HLT ranking sorts |M_j| ascending with a stable sort and takes the LAST row,
@@ -38,7 +40,7 @@ Numerical choices of the MATLAB code, kept here:
     column pivoting (LAPACK dgeqp3), numerical rank = #{|R_ii| > max(m, n) eps(|R_11|)}
     and the basic solution (zero coefficients on the columns beyond the rank), see
     mldivide. It matters in lrv_u: its final regression shifts each impulse dummy by
-    [1, 1, k_opt - 1] (the authors' code; the lag selection uses 1, ..., k_opt - 1),
+    [1, 1, k_opt - 1] (the authors' code; the lag selection uses 1, ..., k - 1 at each k),
     so for k_opt >= 2 lagged dummy columns are repeated and the regression is rank
     deficient. The coefficient on the lagged level that the variance uses is still
     identified, and the basic solution gives it; an SVD solve that keeps singular
@@ -118,7 +120,8 @@ RS_COEF = np.array([
     [-16.0248, -20.6229, -24.9596, -31.6979],
 ])
 
-# the CISG statistics in the order of locate_breaks_BP.m, with the break-date matrix
+# the statistics of Carrion-i-Silvestre and Gadea (CISG) in the order of
+# locate_breaks_BP.m, with the break-date matrix
 # each one reads (0: BP_1 / mat_Tbe, 1: first modified, 2: second modified)
 CISG_STATISTICS = ("F_1", "F_1a", "F_1b", "F_0", "F_Ua", "F_Ub")
 CISG_DATE_SOURCE = (0, 1, 2, 0, 1, 2)

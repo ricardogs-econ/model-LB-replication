@@ -1,6 +1,6 @@
 """Exact summaries of the envelope surface. No Monte Carlo.
 
-Object: the surface behind tab:cbar (reference files under
+Object: the exact surface behind Panel A of Table 1 (reference files under
 reference/calibration/surface_summaries/):
 
   the displacement (surface_summaries.csv), T <= 60 and m <= 3: the largest
@@ -22,14 +22,14 @@ THE GRID RULE OF THE TRIMMING SUMMARIES. The surface's generator is
 kernel_numba.make_lambdas (m, trim, min_spacing, n_grid), called by
 enumerate_configs with DEFAULTS trim = 0.15, min_spacing = 0.15, n_grid = 7. The
 minimum spacing is its own parameter: it does NOT follow the trim. Two conventions
-are computed and reported side by side, the two lattices the supplement describes
-(S4.1); none is chosen here.
+are computed and reported side by side; the supplement (Section S3.1, paragraph
+'Trimming') prints the theory one, with consecutive breaks at least eps apart.
 
   generator    make_lambdas(m, eps, DEFAULTS['min_spacing'], DEFAULTS['n_grid'])
                -- the generator's rule with eps swapped and nothing else.
   theory       make_lambdas(m, eps, eps, DEFAULTS['n_grid']) -- minimum spacing
-               equal to eps, as in the trimmed simplex Lambda_eps of the
-               paper (eq:trimmed-simplex).
+               equal to eps, the lattice of the paragraph 'Trimming' of
+               Section S3.1 of the supplement.
 
     python mlb/surface_summaries.py [--jobs 4]
 """
@@ -64,8 +64,8 @@ from mlb import kernel_numba as kn  # noqa: E402  (the grid rule only)
 SECTION = "critical_values"
 OBJ = "surface_summaries"
 SURFACE_DIR = paths.reference_dir(SECTION) / "cbar_surface_exact"
-SURFACE_SHA256 = "d020889e7a0e5a7756e4bee458b2e51e9b985bb204cdf75c0f18d17d3541d6dc"
-N_CONFIGS, N_CELLS = 404, 43
+SURFACE_SHA256 = "6026a04096e2f447f8f56485b6c60741e5ff6786a51cf3c54bef3d8febd7d85b"
+N_CONFIGS, N_CELLS = 432, 48
 TRIMMING_CELLS = ((1, 60), (2, 60), (3, 60), (2, 100))
 EPS = (0.10, 0.15, 0.20)
 EPS_BASE = 0.15
@@ -95,7 +95,7 @@ def key(T: int, lambdas) -> str:
 # ================================================================ compute
 def _one(T: int, lambdas: tuple):
     t0 = time.time()
-    cb, b = ee.half_power_point(T, tuple(lambdas))
+    cb, b = ee.tangency_point(T, tuple(lambdas))
     return dict(config_key=key(T, lambdas), T=T, m=len(lambdas),
                 lambdas=" ".join(repr(float(x)) for x in lambdas),
                 cbar_half_exact=cb, b_T=b), time.time() - t0
@@ -123,8 +123,8 @@ def load_surface():
     assert len(set(keys)) == len(rows), "surface: config_key collapse"
     grid = {kn.config_key(T, m, list(l)) for (T, m, l) in kn.enumerate_configs(kn.DEFAULTS)}
     if set(keys) != grid:
-        raise SystemExit("[surface_summaries] the surface's configurations are not the "
-                         "public generator's enumerate_configs(DEFAULTS)")
+        raise SystemExit("[surface_summaries] the surface's configurations are not those "
+                         "of kernel_numba.enumerate_configs(DEFAULTS)")
     for r in rows:
         r["T"], r["m"] = int(r["T"]), int(r["m"])
         r["c"] = float(r["cbar_half_exact"])
@@ -227,7 +227,7 @@ def surface_check(surface, exact):
 def generator_eps015_is_surface(surface, plan):
     """The generator convention at eps = 0.15 must be exactly the surface's
     configurations in each trimming cell, so that its eps = 0.15 mean IS the
-    tab:cbar cell mean."""
+    cell mean of Panel A of Table 1."""
     cells = cells_of(surface)
     res = {}
     for m, T in TRIMMING_CELLS:
@@ -307,7 +307,7 @@ def main(argv=None):
                "theory": "make_lambdas(m, eps, eps, DEFAULTS['n_grid'])",
                "min_spacing_follows_eps_in_generator": False},
            "envelope": {"conventions": ee.conventions(),
-                        "call": ("half_power_point(T, lambdas) with the module "
+                        "call": ("tangency_point(T, lambdas) with the module "
                                  "defaults (xtol 1e-6, bracket (-25, -1))")},
            "n_exact": {"shared_with_surface": len(first), "not_in_surface": len(rest)},
            "python": sys.version.split()[0], "numpy": np.__version__,

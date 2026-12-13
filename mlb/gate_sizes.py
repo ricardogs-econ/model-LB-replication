@@ -1,17 +1,19 @@
-"""The size and the power of the admission tests C4 and C6 on each candidate's own
-design.
+"""The size and the power of the admission tests C5 and C6 on each candidate's own
+design, quoted in Section 6.1 of the article and Section S4.1 of the supplement, whose
+labels the module and its output columns use: C5 is the kappa2 condition, C6 the Wald
+statistic W.
 
 For each currency with a rule-E design (inputs/regime_events.csv), Delta q_t is
 simulated at T = 51 (t = 1974, ..., 2024) and the tests are computed exactly as on the
 data (admissible_universe: the impulse residual at the event dates, kappa2, c6_test):
 
   size, R_SIZE = 100,000 draws of the null DGP, Delta q_t i.i.d. N(0, 1): the rejection
-    rates of C4 (kappa2 > 1.358, > 1.628), of C6 with the asymptotic chi2(m) reference
+    rates of C5 (kappa2 > 1.358, > 1.628), of C6 with the asymptotic chi2(m) reference
     (p < 0.05, < 0.01) and of C6 with the simulated critical values of
     reference/application/admission/c6_critical_values.csv (W > cv_5, > cv_1);
   power, R_POWER = 20,000 draws of each of two alternatives, the standard deviation of
     Delta q doubled (a) from the first event date tau_1 on and (b) from 1999 on (a
-    variance break away from the event dates): the rejection rates of C4 at 1.358 and of
+    variance break away from the event dates): the rejection rates of C5 at 1.358 and of
     C6 with its simulated critical value at 5%.
 Each rate is reported with its Monte Carlo se, sqrt(r (1 - r) / R).
 
@@ -52,8 +54,8 @@ BREAK_B = 1999
 YEARS = np.arange(1974, 2025)
 T = len(YEARS)
 OUT = str(paths.OUTPUT / "bootstrap_empirical" / "admission" / "gate_sizes.csv")
-RATES = ["size_C4_5", "size_C4_1", "size_C6chi2_5", "size_C6chi2_1", "size_C6sim_5",
-         "size_C6sim_1", "power_a_C4_5", "power_a_C6sim_5", "power_b_C4_5",
+RATES = ["size_C5_5", "size_C5_1", "size_C6chi2_5", "size_C6chi2_1", "size_C6sim_5",
+         "size_C6sim_1", "power_a_C5_5", "power_a_C6sim_5", "power_b_C5_5",
          "power_b_C6sim_5"]
 COLUMNS = (["currency", "taus", "m", "R_size", "R_power", "seed0_size", "seed0_power"]
            + [c for r in RATES for c in (r, "se_" + r)])
@@ -73,15 +75,15 @@ def one(cur, taus, cv5, cv1):
     rec = dict(currency=cur, taus=";".join(map(str, taus)), m=len(taus), R_size=R_SIZE,
                R_power=R_POWER, seed0_size=A.seed0(f"gate_size|{cur}"),
                seed0_power=A.seed0(f"gate_power|{cur}"))
-    rates = {"size_C4_5": ~(k2 <= U.KAPPA2_CV[0.05]),
-             "size_C4_1": ~(k2 <= U.KAPPA2_CV[0.01]),
+    rates = {"size_C5_5": ~(k2 <= U.KAPPA2_CV[0.05]),
+             "size_C5_1": ~(k2 <= U.KAPPA2_CV[0.01]),
              "size_C6chi2_5": p < 0.05, "size_C6chi2_1": p < 0.01,
              "size_C6sim_5": w > cv5, "size_C6sim_1": w > cv1}
     for lab, start, offset in (("a", taus[0], 0), ("b", BREAK_B, R_POWER)):
         scale = np.where(YEARS >= start, 2.0, 1.0)
         pw = np.array([stats(scale * A.rng(f"gate_power|{cur}", offset + r)
                              .standard_normal(T), taus) for r in range(R_POWER)])
-        rates[f"power_{lab}_C4_5"] = ~(pw[:, 0] <= U.KAPPA2_CV[0.05])
+        rates[f"power_{lab}_C5_5"] = ~(pw[:, 0] <= U.KAPPA2_CV[0.05])
         rates[f"power_{lab}_C6sim_5"] = pw[:, 1] > cv5
     for key, hits in rates.items():
         r = float(np.mean(hits))

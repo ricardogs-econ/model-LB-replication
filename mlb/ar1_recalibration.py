@@ -1,22 +1,26 @@
-"""Table S2 (stab:recal): recalibration under AR(1) errors, exact; no Monte Carlo.
+"""The tangency point recomputed exactly under AR(1) errors (Section 5 of the article and
+Section S3.5 of the supplement); no Monte Carlo.
 
 Reference file: reference/serial_dependence/ar1_recalibration/
-ar1_recalibration_envelope.csv (the run compares it byte for byte; stab_recal.tex
-is rendered into output/).
+ar1_recalibration_envelope.csv (the run compares it byte for byte). Section 5 quotes the
+median and the largest |Delta| at rho = 0.5 (0.52 and 0.98). The run also writes
+stab_recal.tex (the six cells at rho = 0.5, three decimals) to
+output/robustness/ar1_recalibration/; no exhibit of the texts uses it.
 
-Object: the half-power point of the envelope L_T = S(abar) - S(1) when the
+Object: the tangency point of the envelope L_T = S(abar) - S(1) when the
 data are generated with AR(1) innovations, in the null AND on the diagonal:
 
     v_t = rho v_{t-1} + e_t, v_0 = 0;   u_t = (1 + c/T) u_{t-1} + v_t, u_0 = 0,
 
 the convention of `make_ar1_eps` in ar1_size_power.py. L_T is still a
 Gaussian quadratic form with a known matrix, so the tangency is exact
-(mlb/envelope_exact.py, half_power_point_ar1; rho = 0 calls the i.i.d.
+(mlb/envelope_exact.py, tangency_point_ar1; rho = 0 calls the i.i.d.
 code unchanged).
 
-Grid: T in {60, 100}, m in {0, 1, 2}, lambda_j = j/(m+1) (tab:cv's
-convention), rho in {0, 0.5} (the printed grid of Table S2). Output
-Delta = cbar_AR - cbar_iid.
+Grid: T in {60, 100}, m in {0, 1, 2}, lambda_j = j/(m+1) (the convention of
+Table 2), rho in {0, 0.5} (rho = 0.5 is the case of Section 5 of the article and
+Section S3.5 of the supplement).
+Output Delta = cbar_AR - cbar_iid.
 
 Agreement check surface_agreement (first; a failure stops the run): at rho = 0 the
 code reproduces cbar_surface_exact.csv to 1e-8 at every configuration the two share
@@ -61,7 +65,7 @@ SECTION = "robustness"
 REFERENCE_DIR = "calibration_robustness"
 OBJ = "ar1_recalibration"
 SURFACE = paths.reference_dir("critical_values") / "cbar_surface_exact" / "cbar_surface_exact.csv"
-SURFACE_SHA256 = "d020889e7a0e5a7756e4bee458b2e51e9b985bb204cdf75c0f18d17d3541d6dc"
+SURFACE_SHA256 = "6026a04096e2f447f8f56485b6c60741e5ff6786a51cf3c54bef3d8febd7d85b"
 TS = (60, 100)
 MS = (0, 1, 2)
 RHOS = (0.0, 0.5)
@@ -79,7 +83,7 @@ def lambdas(m):
 
 def _one(T, m, rho):
     lam = lambdas(m)
-    cb, b = ee.half_power_point_ar1(T, lam, rho, bracket=BRACKET)
+    cb, b = ee.tangency_point_ar1(T, lam, rho, bracket=BRACKET)
     Z = ee.design_Z(T, lam)
     pw, b2 = ee.power_at_ar1(cb, T, Z, rho)
     # the second route to the spectrum, at the located tangency
@@ -135,9 +139,9 @@ def _wcsv(path, rows):
 
 
 def _tex(res, path):
-    """The stab:recal layout at rho = 0.5; three decimals (the numbers are
-    exact; the printed digits are the paper's)."""
-    L = [r"% Table S2 (stab:recal): exact envelope tangency, rho = 0.5",
+    """stab_recal.tex: the six cells at rho = 0.5, three decimals (the numbers are
+    exact). The paper does not print this table."""
+    L = [r"% stab_recal.tex: exact envelope tangency, rho = 0.5",
          r"\begin{tabular}{lcccc}", r"\toprule",
          r"$T$ & $m$ & $\cb_{\mathrm{iid}}$ & $\cb_{\mathrm{AR}}$ & $\Delta$ \\",
          r"\midrule"]
@@ -187,7 +191,7 @@ def main(argv=None):
            "dgp": ee.AR1_CONVENTION,
            "envelope": {
                "conventions": ee.conventions(),
-               "call": ("half_power_point_ar1(T, lambdas, rho) with the module "
+               "call": ("tangency_point_ar1(T, lambdas, rho) with the module "
                         f"defaults (xtol 1e-6); bracket {BRACKET}")},
            "surface": {"path": SURFACE.relative_to(paths.REPO_ROOT).as_posix(),
                        "sha256": surf_sha},

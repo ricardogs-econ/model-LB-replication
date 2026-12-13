@@ -1,0 +1,56 @@
+{
+ "n_designs": 2028,
+ "n_fixed": 28,
+ "n_random": 2000,
+ "cbars": [
+  "-3",
+  "-7",
+  "-20",
+  "-1/3",
+  "-13/2",
+  "-27/2",
+  "-217/10"
+ ],
+ "passed": {
+  "theta": 2028,
+  "zj": 2028
+ },
+ "failures": [],
+ "seed": 10001937000000000,
+ "seed_position": 1937,
+ "identity": "theta_hat = omega ybar + (1 - omega)(y_1 + (kappa/T) y_T)/(1 + kappa/T)",
+ "zj": "z_j'y^abar = (y_{tau+1} - abar y_tau) + (kappa/T)(y_T - y_{tau+1}) + (kappa^2/T^2) sum_{t=tau+1}^{T-1} y_t",
+ "closed_forms": {
+  "tail_sq": {
+   "formula": "cbar^2 (T-1)/T^2 (Lemma 1): the squared length of the tail of the quasi-differenced constant; equal to z'z - 1 and to kappa^2/(omega_T T) - 1",
+   "cbar": "-7",
+   "T": 50,
+   "exact": "2401/2500",
+   "value": 0.9604,
+   "passed": true
+  },
+  "half_weight_bound": {
+   "formula": "{kappa^2 + kappa (kappa^2 + 4)^(1/2)}/2: omega_T >= 1/2 if and only if T <= bound (checked at T = 1..400); cbar^2 + 1 - cbar^-2 < bound < cbar^2 + 1",
+   "values": [
+    {
+     "cbar": "-7",
+     "cbar_float": -7.0,
+     "bound": 49.980384612481814,
+     "passed": true
+    },
+    {
+     "cbar": "-27/2",
+     "cbar_float": -13.5,
+     "bound": 183.24457243170423,
+     "passed": true
+    },
+    {
+     "cbar": "-217/10",
+     "cbar_float": -21.7,
+     "bound": 471.88788533385815,
+     "passed": true
+    }
+   ]
+  }
+ }
+}

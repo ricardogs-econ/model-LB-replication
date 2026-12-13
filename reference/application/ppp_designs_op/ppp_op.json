@@ -1,0 +1,106 @@
+{
+ "synthetic": false,
+ "scale": 1,
+ "fingerprint": "22033a1b84d27f3e",
+ "registry_items": 1793,
+ "cbar_half_constant": {
+  "series_summary": -7.692595089306525,
+  "recomputed": -7.692595089306525,
+  "b_T": -4.073524397905632,
+  "difference": 0.0
+ },
+ "cbar_half_P": {
+  "break_pos": [
+   11,
+   12,
+   13
+  ],
+  "lam": [
+   0.22115384615384615,
+   0.2403846153846154,
+   0.25961538461538464
+  ],
+  "cbar_half": -9.622189707484015,
+  "b_T": -4.845268009849631,
+  "bracket": [
+   -25.0,
+   -1.0
+  ],
+  "xtol": 1e-09
+ },
+ "identity_P": {
+  "simulated_series": 100,
+  "seed_position": 2528,
+  "max_difference": 1.9539925233402755e-14,
+  "max_by_quantity": {
+   "ols_residual": 1.9539925233402755e-14,
+   "gls_detrended_m7": 8.881784197001252e-15,
+   "gls_detrended_half": 8.881784197001252e-15,
+   "kernel_glsd_m7": 8.493987735391784e-10,
+   "kernel_glsd_half": 6.986997647118187e-10,
+   "kernel_mstats_m7": 3.0783596116634726e-08,
+   "kernel_mstats_half": 3.3233419571843115e-08
+  },
+  "data_series": {
+   "ols_residual": 3.3306690738754696e-16,
+   "gls_detrended_m7": 3.3306690738754696e-16,
+   "gls_detrended_half": 3.3306690738754696e-16,
+   "kernel_glsd_m7": 2.130279286305381e-11,
+   "kernel_glsd_half": 1.6966539284624105e-11,
+   "kernel_mstats_m7": 7.476170793552228e-10,
+   "kernel_mstats_half": 5.78463499323334e-10
+  },
+  "tolerance": 1e-10,
+  "asserted": [
+   "ols_residual",
+   "gls_detrended_m7",
+   "gls_detrended_half"
+  ],
+  "recorded_kernel": [
+   "kernel_glsd_m7",
+   "kernel_glsd_half",
+   "kernel_mstats_m7",
+   "kernel_mstats_half"
+  ],
+  "kernel_note": "mstats_nb outputs (MZ_a, MSB, MZ_t, P_T, MPT, ok); glsd_nb adds 1e-10 to the diagonal of its normal equations"
+ },
+ "E_check": {
+  "currency": "CAD",
+  "cfg": "b13",
+  "items": [
+   "null|CAD|b13",
+   "null3|CAD|b13"
+  ],
+  "seed0": [
+   10000041000000000,
+   10000074000000000
+  ],
+  "fields_compared": 46,
+  "differences": 0,
+  "list": [],
+  "cv_II": -2.083466916846382,
+  "p_II": 0.37059
+ },
+ "positions": [
+  2528,
+  2618
+ ],
+ "first_free_position": 2619,
+ "items": 90,
+ "chunks_read_from_checkpoints": 0,
+ "holm_currencies": [
+  "AUD",
+  "CAD",
+  "DKK",
+  "GBP",
+  "JPY",
+  "NOK",
+  "NZD",
+  "SEK"
+ ],
+ "holm_N": 8,
+ "holm_note": "the eight admitted currencies (N8), each with a column-II verdict",
+ "cv_pt_asymptotic": 3.26,
+ "cv_mzt_asymptotic": -1.98,
+ "wall_seconds": 209.3208839893341
+}

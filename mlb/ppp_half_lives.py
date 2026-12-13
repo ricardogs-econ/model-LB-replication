@@ -1,12 +1,13 @@
-"""The half-lives of the PPP application -- median-unbiased persistence and grid-t
-confidence intervals (Hansen 1999), LB against MP.
+"""The half-lives of the PPP application -- grid-bootstrap persistence and grid-t
+confidence intervals (Hansen 1999), LB against CM: Section 6.5 of the article, and
+Section S4.6 and Table S4 of the supplement.
 
 MODEL. The AR(p_hat + 1) in levels with a constant, fitted as the ADF regression
     Delta y_t = mu + (alpha - 1) y_{t-1} + sum_{j=1}^{p} c_j Delta y_{t-j} + e_t,
-t = p + 1, ..., T - 1 (0-based), on y = u_hat = M_Z q (LB: Z = the level-break design of
-the set; MP: Z = a constant). alpha is the sum of the level coefficients (equal to
+t = p + 1, ..., T - 1 (0-based), on y = u_hat = M_Z q (LB: Z = the level-shift design of
+the set; CM: Z = a constant). alpha is the sum of the level coefficients (equal to
 ppp_sieve.ar_levels's alpha to 1e-12: a check). p_hat is the LB residual's sieve order
-of the set; MP uses the same p_hat (MP_own: bic_order(q - mean q), a sensitivity).
+of the set; CM uses the same p_hat (CM_own: bic_order(q - mean q), a sensitivity).
 
 GRID-t (Hansen 1999). Nodes alpha_k = k / 200. At each node:
   * the restricted fit: Delta y_t - (alpha_k - 1) y_{t-1} on (1, Delta y_{t-1..t-p}),
@@ -22,7 +23,7 @@ GRID-t (Hansen 1999). Nodes alpha_k = k / 200. At each node:
     sorted t* (in general (B + 1) 0.025 and (B + 1) 0.975); the median is the order
     statistic 10,000;
   * draws of node k: np.random.default_rng(seed0(item) + k - K_MIN), item
-    hl|<scheme>|<LB|MP>|<currency>|[<cfg>|]p<p> (app_seeds): a node's draws do not
+    hl|<scheme>|<LB|CM>|<currency>|[<cfg>|]p<p> (app_seeds): a node's draws do not
     depend on which other nodes were evaluated. Recursive: integers(0, n, (B, n));
     wild: 2 integers(0, 2, (B, n)) - 1;
   * a node with a non-finite t* stops the run.
@@ -32,8 +33,8 @@ replicates are dominated by the explosive propagation of the observed initial va
 the distribution of t* collapses, so the grid never grows upward. The lower side grows
 by blocks of 20 nodes while its lowest 20-node block holds an accepted node, or while
 its lowest node lies below the band or below the median (t_obs < q_lo or t_obs < q_med);
-K_MIN = -200 is a hard bound (reaching it stops the run). The CI is the hull
-[alpha_{k_lo}, alpha_{k_hi}] of the accepted nodes, with the gaps inside it recorded;
+K_MIN = -200 is a hard bound (a grid that would grow below it stops the run). The CI is
+the hull [alpha_{k_lo}, alpha_{k_hi}] of the accepted nodes, with the gaps inside it recorded;
 the lower limit is interior. At the cap:
   * if t_obs lies above the band there (alpha = 1.05 rejected in favor of larger
     values), the upper side is open whatever is accepted below: "alpha_hi > 1.05"
@@ -45,31 +46,32 @@ the lower limit is interior. At the cap:
     (upper_at_cap = 1); its half-life is inf, as for any alpha_hi >= 1;
   * any other empty set stops the run.
 
-MEDIAN-UNBIASED POINT: Hansen's grid-bootstrap median, from the same draws: the alpha at
+GRID-BOOTSTRAP POINT: Hansen's grid-bootstrap median, from the same draws: the alpha at
 which t_obs(alpha) = q_med(alpha). With f(k) = t_obs(alpha_k) - q_med(k), linearly
 interpolated between nodes, and f >= 0 at the lowest node: if f >= 0 at the cap, the
-point reads "alpha_MU >= 1.05" (mu_at_cap = 1; HL_MU = inf), whatever the crossings
+point reads "alpha_GB >= 1.05" (mu_at_cap = 1; HL_GB = inf), whatever the crossings
 below. Otherwise each sign change gives a crossing point by linear interpolation; near
 the unit root the median function's slope can come close to t_obs's, and Monte Carlo
-noise can then produce more than one crossing (their number is then odd): alpha_MU is
+noise can then produce more than one crossing (their number is then odd): alpha_GB is
 the median of the crossing points, itself a crossing. The number of crossings is
 recorded.
 
 HALF-LIVES. HL(alpha) = ln 0.5 / ln alpha for 0 < alpha < 1, 0 for alpha <= 0, inf for
 alpha >= 1; the CI's limits are HL(alpha_lo) and HL(alpha_hi). The IRF half-life at the
-MU point uses the restricted fit's coefficients at alpha_MU (ppp_sieve.irf_half_life:
-first passage below 1/2, linear interpolation). Collapse (strict), per scheme and
-currency: k_hi(MP) >= 200 and k_hi(LB) <= 199.
+GB point uses the restricted fit's coefficients at alpha_GB (ppp_sieve.irf_half_life:
+first passage below 1/2, linear interpolation). This module computes no collapse flag:
+mlb/ppp_application.py, mlb/ppp_sj.py and mlb/ppp_tables.py read its k_hi and count a
+strict collapse when k_hi(CM) >= 200 and k_hi(LB) <= 199.
 
-CELLS. E, both schemes: LB and MP for the nine candidates. E, recursive only: MP_own;
+CELLS. E, both schemes: LB and CM for the nine candidates. E, recursive only: CM_own;
 the decomposition LB with one break at a time for AUD, CHF, GBP, NOK and SEK, at p_hat
-of E; GBP's general-to-specific order (LB and MP). The S-sets, recursive: LB for their
-own designs and MP at their p_hat. A cell is the key (scheme, model, currency, cfg, p):
+of E; GBP's general-to-specific order (LB and CM). The S-sets, recursive: LB for their
+own designs and CM at their p_hat. A cell is the key (scheme, model, currency, cfg, p):
 two specifications with the same key are the same computation.
 
 CHECKS. alpha_OLS = ar_levels's; q -> -q on the LB recursive E cells of the first two
 candidates gives the same nodes (t_obs and quantiles to 1e-9, the same accepted flags);
-the seed ledger. With --work, every finished cell is stored (keyed by the fingerprint of
+the seed-list check. With --work, every finished cell is stored (keyed by the fingerprint of
 the code and inputs) and read back on a relaunch. The outputs are written only after the
 checks pass.
 
@@ -269,8 +271,8 @@ def half_life(alpha):
 
 
 def node(u, p, Q, item, k, scheme, B, stat, r=None):
-    """One grid node; its draws come from rng(item, k - K_MIN) (r overrides the
-    replication index, for the synthetic tests only)."""
+    """One grid node; its draws come from rng(item, k - K_MIN), or from rng(item, r)
+    when r is given."""
     a0 = k / STEP
     c_r, e_r = restricted(u, p, a0)
     a = S.adf_to_levels(a0, c_r)
@@ -378,28 +380,28 @@ def cell_list(D):
         e = D.cell("E", c)
         for scheme in A.SCHEMES:
             add(scheme, "LB", c, e["bp"], e["p"], "LB", "E")
-            add(scheme, "MP", c, (), e["p"], "MP", "E")
-        add("rec", "MP", c, (), D.pmp[c], "MP_own", "E")
+            add(scheme, "CM", c, (), e["p"], "CM", "E")
+        add("rec", "CM", c, (), D.pcm[c], "CM_own", "E")
         if len(e["bp"]) == 2:
             add("rec", "LB", c, e["bp"][:1], e["p"], "LB_b1", "E")
             add("rec", "LB", c, e["bp"][1:], e["p"], "LB_b2", "E")
     g = D.pgs["GBP"]
     add("rec", "LB", "GBP", D.cell("E", "GBP")["bp"], g, "LB_gs", "E")
-    add("rec", "MP", "GBP", (), g, "MP_gs", "E")
+    add("rec", "CM", "GBP", (), g, "CM_gs", "E")
     for c in A.CANDIDATES:
         for s in A.SETS[1:]:
             x = D.cell(s, c)
             if x is None:
                 continue
             add("rec", "LB", c, x["bp"], x["p"], "LB", s)
-            add("rec", "MP", c, (), x["p"], "MP", s)
+            add("rec", "CM", c, (), x["p"], "CM", s)
     return [(k[0], k[1], k[2], k[3], k[4], v) for k, v in cells.items()]
 
 
 def item_of(scheme, model, c, bp, p):
     if model == "LB":
         return f"hl|{scheme}|LB|{c}|{A.label(bp)}|p{p}"
-    return f"hl|{scheme}|MP|{c}|p{p}"
+    return f"hl|{scheme}|CM|{c}|p{p}"
 
 
 def run_cell(q, scheme, model, c, bp, p, B, store=None, fp=""):
@@ -469,7 +471,7 @@ def main(argv=None):
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--work", default=None,
-                    help="the cell store and the consumers' ledgers")
+                    help="the cell store and the consumers' seed lists")
     a = ap.parse_args(argv)
     B = B_MAIN
     D = P.Data(a.out_dir, False)
@@ -504,11 +506,11 @@ def main(argv=None):
     if a.work:
         import glob
 
-        with open(os.path.join(a.work, "ledger_hl.json"), "w", encoding="utf-8",
+        with open(os.path.join(a.work, "consumers_hl.json"), "w", encoding="utf-8",
                   newline="\n") as fh:
             json.dump(led, fh)
         led = []
-        for f in sorted(glob.glob(os.path.join(a.work, "ledger_*.json"))):
+        for f in sorted(glob.glob(os.path.join(a.work, "consumers_*.json"))):
             led += [tuple(x) for x in json.load(open(f, encoding="utf-8"))]
     A.assert_disjoint({it: A.item_R(it) for it, _, _ in led})
     A.assert_consumers(led)

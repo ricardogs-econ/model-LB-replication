@@ -1,4 +1,4 @@
-iso2,currency,C0,n_xr,issuer,C1a,peg_sd,peg_zero_share,C1b,C1,max_infl,C3,q_complete,events_E,C5,T_dq,kappa2,nw_bandwidth,nw_lag,omega4,C4_5,C4_1,c6_wald,c6_df,c6_cv_5,c6_cv_1,c6_p,c6_p_se,c6_p_chi2,C6_5,C6_1
+iso2,currency,C1,n_xr,issuer,C2a,peg_sd,peg_zero_share,C2b,C2,max_infl,C3,q_complete,events_E,C4,T_dq,kappa2,nw_bandwidth,nw_lag,omega4,C5_5,C5_1,c6_wald,c6_df,c6_cv_5,c6_cv_1,c6_p,c6_p_se,c6_p_chi2,C6_5,C6_1
 AE,AED,0,52,1,1,0.0051310963399510395,0.803921568627451,0,0,0.12250420244813864,1,0,,,,,,,,,,,,,,,,,,
 AF,AFN,0,48,1,0,0.054259550363076475,0.3404255319148936,1,0,0.26418664154744564,1,0,,,,,,,,,,,,,,,,,,
 AG,XCD,0,52,0,0,0.02794440173654407,0.9215686274509803,0,0,0.07531078346343167,1,0,,,,,,,,,,,,,,,,,,

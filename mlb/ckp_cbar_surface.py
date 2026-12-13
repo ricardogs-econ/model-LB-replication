@@ -1,4 +1,5 @@
-"""The CKP response surface for c-bar: the -21.7 of Section 4.4 and Figure 2.
+"""The CKP response surface for c-bar: the -21.7 of Section 4.3 of the article and of
+Section S3.4 of the supplement ("Trend-calibrated values").
 
 SOURCE. Carrion-i-Silvestre, J.L., Kim, D. and Perron, P. (2009), "GLS-based
 unit root tests with multiple structural breaks under both the null and the
@@ -10,7 +11,7 @@ coefficients and the order of the regressors are reproduced here, with this
 attribution; the GAUSS file itself is not part of this repository.
 
 WHAT IT COMPUTES. c_bar_rs(lam5) is the authors' response surface of the
-detrending parameter c-bar in the vector lam5 of five break fractions:
+noncentrality parameter c-bar in the vector lam5 of five break fractions:
 
     xreg = 1 ~ lam_i ~ lam_i^2 ~ lam_i^3 ~ lam_i^4            (i = 1..5)
              ~ |lam_i - lam_j| ~ |.|^2 ~ |.|^3 ~ |.|^4       (i < j, 10 pairs)
@@ -21,12 +22,12 @@ in the order of msbur.src (the pairs run (1,2),(1,3),(1,4),(1,5),(2,3),...,
 authors' caller pads the unused ones with zeros (msbur.src l.186,
 `c_bar_rs((min_tb/nt)|zeros(5-nbrk,1))`), and cbar_ckp(break_pos, T) does the
 same. Evaluated this way, the 61 coefficients reproduce all 45 simulated values
-of CKP (ET 2009, Table 1, p.1761) to the one decimal printed (supplement S4.2,
-ssub:trend; the functional form is eq. (9), p. 8, of the 2007 working paper of
-Carrion-i-Silvestre, Kim and Perron, with lambda_i := 0 for i > m); --table1
-prints the 45 evaluations.
+of CKP (ET 2009, Table 1, p.1761) to the one decimal printed (Section S3.4 of the
+supplement, "Trend-calibrated values"; the functional form is eq. (9), p. 8, of the
+2007 working paper of Carrion-i-Silvestre, Kim and Perron, with lambda_i := 0 for
+i > m); --table1 prints the 45 evaluations.
 
-At the cell of Figure 2, T = 60, m = 2, lambda = (1/3, 2/3):
+At the cell of Section 4.3 and Section S3.4, T = 60, m = 2, lambda = (1/3, 2/3):
     cbar_ckp([20, 40], 60) = -21.668863567901237  ->  -21.7 at one decimal.
 
 Pure Python; no kernel, no RNG.

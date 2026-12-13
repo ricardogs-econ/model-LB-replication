@@ -13,9 +13,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "model-lb-replication"
-version = "3.0.0"
-description = "Model LB unit-root test with known level breaks: replication package"
-requires-python = ">=3.10"
+version = "4.0.0"
+description = "Model LB unit-root test with known level shifts: replication package"
+requires-python = ">=3.11"
 
 [tool.setuptools]
 packages = ["model_lb", "mlb"]

@@ -15,13 +15,13 @@ no-trend regressor set Z_t = [1, DU_{1,t}, ..., DU_{m,t}] where
 DU_{j,t} = 1{t > tau_j}. Under GLS quasi-differencing each level dummy becomes
 an impulse plus a tail of order c-bar/T, and the Gram matrix of the
 quasi-differenced design departs from the identity by a term of order (m+1)/T
-(the paper's Lemma 1, lem:design). The point-optimal test is asymptotically
-invariant to the number and location of the breaks, and the half-power point
-of the envelope, the detrending parameter the paper locates by a level
+(the paper's Lemma 1). The point-optimal test is asymptotically
+invariant to the number and location of the breaks, and the tangency point
+of the envelope, the noncentrality parameter the paper locates by a level
 condition, converges to the root of the limit envelope, the ERS (1996) demeaned
 value of about -7, for every configuration. In finite samples it departs from
-that limit by O(1/T) (Proposition 1, prop:flat); Table 1 of the paper gives it
-exactly (mlb/envelope_exact.py).
+that limit (Section 4.1 of the paper measures how slowly the limit is approached);
+Panel A of Table 1 of the paper gives it exactly (mlb/envelope_exact.py).
 
 CONTENTS
     Numerical kernels (@njit): build_z_nb, glsd_nb, ols_detrend_nb,
@@ -58,7 +58,7 @@ from .break_dates import break_dates
 DEFAULTS = dict(
     T_grid       = [45, 50, 60, 80, 100, 150, 200, 300],
     m_grid       = [0, 1, 2, 3, 4, 5],
-    m_min_T      = {0: 45, 1: 45, 2: 45, 3: 45, 4: 60, 5: 80},
+    m_min_T      = {0: 45, 1: 45, 2: 45, 3: 45, 4: 45, 5: 45},
     trim         = 0.15,
     min_spacing  = 0.15,
     n_grid       = 7,
@@ -93,7 +93,7 @@ def build_z_nb(nt, break_pos):
 def glsd_nb(y, Z, cbar):
     """GLS detrending at a-bar = 1 + c-bar/T.
     Returns (yt, ssr): yt = y - Z @ bhat (level residual, for M-stats),
-    ssr = SSR of the quasi-differenced regression (for P_T / MPT).
+    ssr = SSR of the quasi-differenced regression (for P_T).
     Element-wise, to stay inside nopython mode."""
     nt = Z.shape[0]
     ncol = Z.shape[1]
@@ -153,8 +153,8 @@ def glsd_nb(y, Z, cbar):
 def ols_detrend_nb(y, Z):
     """OLS-detrended level residual y - Z @ bhat_ols, the input of the MAIC lag
     order (maic_select_k_nb). The projection removes Z @ beta exactly, so the lag
-    order is invariant to the break magnitudes by algebra alone (supplement S2.1,
-    rem:invariance)."""
+    order is invariant to the break magnitudes by algebra alone (Remark S2.1 of the
+    supplement)."""
     nt = Z.shape[0]
     ncol = Z.shape[1]
     AtA = np.zeros((ncol, ncol))
@@ -192,7 +192,7 @@ def ols_detrend_nb(y, Z):
 # that running BOTH stages on OLS-detrended data yields tests that are too
 # conservative in common sample sizes and do not recommend it.
 #
-# Under level breaks the OLS-detrended series is also the wrong input for the
+# Under level shifts the OLS-detrended series is also the wrong input for the
 # difference-based estimator: OLS detrending fits segment means to a random
 # walk, so the detrended series inherits jumps at the break dates and the
 # estimator collects m increments of order T, so E[s2] stays above 1 and does
@@ -209,8 +209,8 @@ def s2ar_diff_nb(yt):
     with no regression and no mean removal. It is the 'const' arm (code 0) of
     mstats_nb, called on the GLS-detrended series.
 
-    It is not the k = 0 member of the autoregressive estimator of eq:s2ar, whose
-    regression keeps the level term b_0 ytilde_{t-1} when the sum over j is
+    It is not the k = 0 member of the autoregressive estimator of equation (5) of the
+    paper, whose regression keeps the level term b_0 ytilde_{t-1} when the sum over j is
     empty.
     """
     nt = yt.shape[0]
@@ -233,7 +233,7 @@ def maic_select_k_nb(yt_ols, kmax):
     nt = yt_ols.shape[0]
     # sigma_check^2_k: COMMON sample for every k, divisor (T - kmax), as in
     # Ng and Perron (2001) and Perron and Qu (2007); the paper selects k <= 12
-    # by the MAIC on the OLS-detrended series (sec:lags). The divisor is not
+    # by the MAIC on the OLS-detrended series (Section 2). The divisor is not
     # neutral for the argmin, because tau_T(k) is proportional to
     # 1/sigma_check^2_k.
     nef = nt - kmax
@@ -300,10 +300,15 @@ def maic_select_k_nb(yt_ols, kmax):
 @njit(cache=True)
 def s2ar_at_k_nb(yt, k_sel):
     """AR spectral s2_AR at a GIVEN order, estimated on the series passed
-    (eq. s2ar of the paper, called on the GLS-detrended series).
+    (equation (5) of the paper, called on the GLS-detrended series).
 
-    sigma_hat^2_ek: the k-SPECIFIC sample (starting at k+1) and divisor T,
-    per Ng-Perron (2001) / Perron-Qu (2007). This is deliberately NOT the
+    sigma_hat^2_ek: the k-SPECIFIC sample (starting at k+1) and divisor T, the
+    divisor of Perron and Ng (1996, Review of Economic Studies 63, eq. (2.11),
+    p. 438), of Perron and Ng (1998, Econometric Theory 14, eq. (2.6), p. 565; the
+    regression is their eq. (2.7)), of Ng and Perron (2002, Annals of Economics and
+    Finance 3, eq. (A.3)) and of Perron and Qu (2007, p. 13); Ng and Perron (2001,
+    eq. (5)) and Carrion-i-Silvestre, Kim and Perron (2009, eq. (6), p. 1759) divide
+    by T - k instead. This is deliberately NOT the
     estimator used for lag selection: selection uses sigma_check^2_k on the
     common kmax sample with divisor (T - kmax).
     """
@@ -405,7 +410,7 @@ def mstats_nb(y, Z, cbar, sigma2_method, kmax):
     if denom <= 0.0:
         return 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
     # The M class is normalized by T^{-1} and T^{-2} throughout, the paper's
-    # definition (eq. Mstats) and Ng and Perron's (2001); the MPT line below
+    # definition (equation (4)) and Ng and Perron's (2001); the MPT line below
     # uses the same T^{-1}.
     bt = nt
     sumyt2 = denom / (bt * bt)        # T^{-2} sum y_{t-1}^2
@@ -438,12 +443,12 @@ def gen_dgp_nb(nt, c, eps):
 
     INITIAL CONDITION: the recursion starts at the PRE-SAMPLE value u_0 = 0, so
     the first in-sample observation is u_1 = eps_1. u_0 = 0 is the paper's
-    convention (as in ERS; rem:init), under which Theorem 1 and the half-power
-    points are stated: under the null the statistics are exactly invariant to
+    convention (as in ERS; Section 2), under which the power objects and the
+    tangency points are computed: under the null the statistics are exactly invariant to
     u_0, under the alternative it affects power.
 
-    eps is a precomputed N(0,1) vector (so the RNG stays in the orchestrator,
-    where seeding is reproducible). Returns y."""
+    eps is the vector of errors, drawn by the caller (so the random generator stays in
+    the Python code that calls the kernel, where the seeds are set). Returns y."""
     u = np.zeros(nt)
     rho = 1.0 + c / nt
     u[0] = eps[0]                       # u_1 = eps_1, from u_0 = 0

@@ -1,34 +1,42 @@
-"""Proposition 1 (prop:flat) on the exact finite-sample envelope.
+"""The distance of the exact finite-sample envelope from the limit at T = 50, 100, 200,
+400: the power that two breaks cost at cbar = -7 and the scaled displacement of the
+tangency point (propflat_exact.csv labels the two summaries i and iii in its column
+part).
 
-The numbers printed in the article after Table 1 (Section 4.1, "Exact half-power
-points") and in its footnote:
+Printed: part (i), in Section 4.1 of the article ("The largest power that two breaks
+cost on the two-break lattice ...") and in Section S3.1 of the supplement ("The
+rate"):
 
-  * part (iii), the rate: the largest displacement of the half-power point from
+  * part (i), the power gap: the power of the 5% envelope test at the fixed
+    cbar = -7 on the diagonal c = -7, two breaks against the constant-only
+    design (m = 0), at T = 50, 100, 200, 400; the largest loss over the 15
+    two-break lattices is 0.084, 0.063, 0.043 and 0.026, and multiplied by T
+    4.2, 6.3, 8.5 and 10.3; the smallest loss shows that two breaks lower
+    the power in every configuration.
+
+Computed and checked, not printed in the texts:
+
+  * part (iii), the scaled displacement: the largest displacement of the tangency point from
     -7 over the break configurations, sup_lambda |cbar_1/2(m, T, lambda) + 7|,
-    multiplied by T/(m+1), for one and two breaks at T = 52, 100, 200, 400
-    (printed 40.8, 53.9, 62.5, 67.0 and 41.1, 52.8, 60.4, 64.2);
-  * the footnote: the same displacements measured from the limit root cbar_inf
+    multiplied by T/(m+1), for one and two breaks at T = 50, 100, 200, 400
+    (39.9, 53.9, 62.5, 67.0 and 40.3, 52.8, 60.4, 64.2 in the reference file);
+  * the same displacements measured from the limit root cbar_inf
     instead of -7, and the change of the scaled values, which is
     (-7 - cbar_inf) T/(m+1) because every configuration lies below cbar_inf
-    (printed: 0.0064 T/(m+1), at most 1.3), with the largest cbar_1/2 over the
+    (0.0064 T/(m+1), at most 1.3), with the largest cbar_1/2 over the
     configurations of each (m, T), which shows that every configuration lies below
     cbar_inf. cbar_inf is read from the result of
     mlb/limit_envelope.py
-    (reference/theory/limit_envelope/limit_envelope.json);
-  * part (i), the power gap: the power of the 5% envelope test at the fixed
-    cbar = -7 on the diagonal c = -7, two breaks against the constant-only
-    design (m = 0), at T = 52, 100, 200, 400; the largest loss over the
-    configurations is printed as 8 percentage points at T = 52 and 3 at T = 400,
-    and the smallest loss shows that two breaks lower the power in every
-    configuration.
+    (reference/theory/limit_envelope/limit_envelope.json).
 
 The break configurations are the lattices of the calibration grid,
 kernel_numba.make_lambdas(m, 0.15, 0.15, 7): 7 for m = 1 and 15 for m = 2, with
-tau_j = floor(lambda_j T). T = 52 and T = 400 are not on the grid of Table 1.
+tau_j = floor(lambda_j T). At T = 50, 100 and 200 they are configurations of Table 1;
+T = 400 is not on its grid.
 
 Computed exactly by the quadratic-form representation of the statistic,
 following Imhof (1961) as in Dufour and King (1991) (mlb/envelope_exact.py):
-no simulation and no random numbers. The half-power point is found by Brent's
+no simulation and no random numbers. The tangency point is found by Brent's
 method on (-25, -1) with xtol = 1e-9.
 
 Outputs (in output/critical_values/propflat_exact/ unless --out-dir is given):
@@ -84,9 +92,9 @@ from mlb import paths  # noqa: E402
 SECTION, OBJ = "critical_values", "propflat_exact"
 CBAR = -7.0
 M_SCALING = (1, 2)
-T_SCALING = (52, 100, 200, 400)
+T_SCALING = (50, 100, 200, 400)
 M_POWER = 2
-T_POWER = (52, 100, 200, 400)
+T_POWER = (50, 100, 200, 400)
 TRIM, SPACING, N_GRID = 0.15, 0.15, 7
 XTOL = 1e-9
 TOL = 1e-7
@@ -111,8 +119,8 @@ def lattice(m):
 
 
 def cbar_half(T, lam):
-    """The exact half-power point cbar_1/2(m, T, lambda)."""
-    return EX.half_power_point(T, lam, xtol=XTOL)[0]
+    """The exact tangency point cbar_1/2(m, T, lambda)."""
+    return EX.tangency_point(T, lam, xtol=XTOL)[0]
 
 
 def power_m7(T, lam):
@@ -252,8 +260,8 @@ def manifest(outputs):
             T_power=list(T_POWER),
             lattice=f"kernel_numba.make_lambdas(m, {TRIM}, {SPACING}, {N_GRID})",
             n_lambda=lams,
-            half_power_bracket=[-25.0, -1.0],
-            half_power_xtol=XTOL,
+            tangency_bracket=[-25.0, -1.0],
+            tangency_xtol=XTOL,
         ),
         conventions=EX.conventions(),
         check=dict(
@@ -318,7 +326,7 @@ def build(vals, cbar_inf):
 
 
 def _report(rows):
-    """Print the printed quantities from the summary rows (CSV strings)."""
+    """Print the summaries of parts (iii) and (i) from the summary rows (CSV strings)."""
     get = {(r[0], r[1], r[2], r[3]): float(r[4]) for r in rows}
     print("part (iii): T sup|cbar_1/2 + 7| / (m+1)  [from cbar_inf]")
     for m in M_SCALING:

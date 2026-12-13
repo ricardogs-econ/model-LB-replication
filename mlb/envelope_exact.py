@@ -1,6 +1,6 @@
-"""The envelope half-power point, computed EXACTLY -- no Monte Carlo.
+"""The envelope tangency point, computed EXACTLY -- no Monte Carlo.
 
-Three implementation choices: the residual-maker is built by QR (not `pinv`),
+Three implementation choices: the residual-maker is built by a column-pivoted QR,
 Imhof's integral is evaluated by `quad` with a stated tolerance that is written to
 the manifest, and the conventions 1-4 below are read out of this package's own
 kernel.
@@ -8,11 +8,11 @@ kernel.
 THE METHOD
 ----------
 Computed exactly by the quadratic-form representation L_T = xi' A_T xi of
-Supplement S3.2 (the displacement bound), Step 1 (quadratic form), following Imhof
-(1961) as in Dufour and King (1991). The object is ERS's: ERS (1996, p. 819) define
-the statistic as S(abar) - S(1), and at p. 814 they say they took the asymptotic
-route deliberately, citing Dufour and King (1991) for the exact one. The machinery is
-Imhof (1961), Davies (1980), Dufour and King (1991), Tanaka (1996, Ch. 5).
+Section S2.4 of the supplement ("The Statistics as Quadratic Forms", the envelope
+statistic), following Imhof (1961) as in Dufour and King (1991). The object is ERS's:
+ERS (1996, p. 819) define the statistic as S(abar) - S(1), and at p. 814 they say they
+took the asymptotic route deliberately, citing Dufour and King (1991) for the exact one.
+The machinery is Imhof (1961), Davies (1980), Dufour and King (1991), Tanaka (1996, Ch. 5).
 
 WHAT THIS COMPUTES
 ------------------
@@ -25,8 +25,9 @@ c = cbar with sigma^2 KNOWN:
 An object of that form is a quadratic form in Gaussians with a KNOWN matrix.
 Its distribution is therefore a weighted sum of independent chi^2_1 with
 weights the eigenvalues of that matrix, its CDF is Imhof (1961), and the
-half-power point is a root of two exactly computable nested functions; this
-module is the source of tab:cbar.
+tangency point is a root of two exactly computable nested functions; this
+module is the source of Panel A of Table 1, through
+mlb/exact_surface_producer.py.
 
 By invariance to (mu, delta), L_T = e' K_c e with
 
@@ -35,11 +36,13 @@ By invariance to (mu, delta), L_T = e' K_c e with
 
 CONVENTIONS
 -----------
-1. BREAK DATES. `mlb/kernel_numba.py`
-   (`break_pos_from_lambdas`): tau_j = clamp(floor(lambda_j * T), 1, T-1),
-   1-based. `kernel_numba.py` (`build_z_nb`): Z = [1, DU_1..DU_m] with
+1. BREAK DATES. `mlb/break_dates.py` (`break_dates`, the function that
+   `kernel_numba.break_pos_from_lambdas` also calls):
+   tau_j = clamp(floor(round(lambda_j * T, 3)), 1, T-1), 1-based.
+   `kernel_numba.py` (`build_z_nb`): Z = [1, DU_1..DU_m] with
    DU_j[t] = 1{t_1based > tau_j} -- STRICTLY greater, and the same clamp
-   re-applied. Both are reproduced here exactly. Another convention (`>=`, or
+   re-applied. This module takes the dates from the same function and builds
+   the same Z (`design_Z`). Another convention (`>=`, or
    `round` instead of `floor`) moves the break dates, and with them the design
    and cbar_half, so this is not a detail.
 
@@ -54,7 +57,7 @@ CONVENTIONS
 
 5. TEST DIRECTION AND LEVEL. The MP test rejects for SMALL L_T, at the
    ALPHA = 5% LEFT tail of its null at c = 0, and its power is taken on the
-   diagonal c = cbar; the half-power point is where that power equals
+   diagonal c = cbar; the tangency point is where that power equals
    TARGET_POWER = 0.50 (both defined below).
 
 ONE DELIBERATE DIFFERENCE FROM THE KERNEL
@@ -62,7 +65,6 @@ ONE DELIBERATE DIFFERENCE FROM THE KERNEL
 `glsd_nb` adds a 1e-10 ridge to the normal equations "for numerical safety"
 (`kernel_numba.py`). This module does NOT: the exact object is defined
 without it, and the ridge is what breaks exact shift-equivariance.
-It is a difference, and it is stated here.
 
 `scipy.integrate.quad` is used for Imhof's integral with an explicit tolerance
 rather than Davies' algorithm, and that tolerance is written into the run
@@ -79,7 +81,7 @@ IMHOF_EPSABS = 1e-12
 IMHOF_EPSREL = 1e-10
 IMHOF_LIMIT = 2000
 
-BREAK_CONVENTION = ("tau_j = clamp(floor(lambda_j*T), 1, T-1); "
+BREAK_CONVENTION = ("tau_j = clamp(floor(round(lambda_j*T, 3)), 1, T-1); "
                     "DU_j[t] = 1{t_1based > tau_j}")
 U0_CONVENTION = "u_0 = 0 (u_1 = eps_1)"
 ALPHA = 0.05
@@ -89,7 +91,8 @@ _EIG_TOL = 1e-12
 
 
 def break_positions(T, lambdas):
-    """Mirror of `kernel_numba.break_pos_from_lambdas`."""
+    """The break dates of mlb/break_dates.py (the function that
+    `kernel_numba.break_pos_from_lambdas` also calls)."""
     return break_dates(T, lambdas)
 
 
@@ -100,7 +103,7 @@ def design_Z(T, lambdas, deterministic=True):
     is ERS's equation (3), the case their Figure 1 simulates. There
     S(abar) - S(1) reduces to
         cbar^2 T^-2 ||y_{-1}||^2 - 2 cbar T^-1 y_{-1}' Delta y,
-    and the half-power point of THAT object is the -7 ERS publish. It is the
+    and the tangency point of THAT object is the -7 ERS publish. It is the
     validation case for this whole module: it has no demeaning, so nothing
     absorbs the O(1/T) demeaning effect.
     """
@@ -130,11 +133,9 @@ def _Lc(c, T):
 def _Q(a, T, Z):
     """D_a' M_{D_a Z} D_a, with the residual-maker built by QR.
 
-    QR, not `pinv`: a thin QR of D_a Z gives M = I - Q Q' directly, at a third
-    of the cost and without forming a pseudo-inverse. Column-pivoted, and
-    columns whose R diagonal falls below the tolerance are dropped, so a
-    rank-deficient design degrades to the projection on its actual column
-    space instead of returning silent nonsense.
+    A thin, column-pivoted QR of D_a Z gives M = I - Q Q' directly; columns
+    whose R diagonal falls below the tolerance are dropped, so a rank-deficient
+    design gives the projection on its actual column space.
     """
     Da = _D(a, T)
     if Z.shape[1] == 0:            # no regressors: M = I (ERS eq. 3)
@@ -159,7 +160,8 @@ def eig_K(c_dgp, cbar, T, Z, A):
 def imhof_cdf(x, lam):
     """P(sum_i lam_i chi^2_1 < x), Imhof (1961).
 
-    rho is accumulated in log space so T = 2400 does not overflow.
+    rho is accumulated in log space, so that its product over the eigenvalues
+    does not overflow at a large T.
     """
     lam = np.asarray(lam)
 
@@ -186,7 +188,7 @@ def power_at(cbar, T, Z, alpha=ALPHA):
     return imhof_cdf(b, eig_K(cbar, cbar, T, Z, A)), b
 
 
-def half_power_point(T, lambdas=(), alpha=ALPHA, target=TARGET_POWER,
+def tangency_point(T, lambdas=(), alpha=ALPHA, target=TARGET_POWER,
                      bracket=(-25.0, -1.0), xtol=1e-6, deterministic=True):
     """cbar_half(m, T, lambda) and the b_T at it. Exact; no Monte Carlo."""
     Z = design_Z(T, lambdas, deterministic)
@@ -223,7 +225,7 @@ def conventions():
 # is unchanged, L_T = S(abar) - S(1); only the law of y moves, so
 #     L_T = e' K e,   K = (L_c P_rho)' (Q_abar - Q_1) (L_c P_rho),
 # still a Gaussian quadratic form with a known matrix, still Imhof. Dividing by
-# a variance does not move the half-power point: the critical value and the
+# a variance does not move the tangency point: the critical value and the
 # power come from the same family.
 #
 # rho == 0 CALLS THE FUNCTIONS ABOVE, unchanged; the check surface_agreement of
@@ -258,11 +260,11 @@ def power_at_ar1(cbar, T, Z, rho, alpha=ALPHA):
     return imhof_cdf(b, eig_K_ar1(cbar, cbar, T, Z, rho, A)), b
 
 
-def half_power_point_ar1(T, lambdas=(), rho=0.0, alpha=ALPHA, target=TARGET_POWER,
+def tangency_point_ar1(T, lambdas=(), rho=0.0, alpha=ALPHA, target=TARGET_POWER,
                          bracket=(-25.0, -1.0), xtol=1e-6):
-    """cbar_half and b_T under AR(1) innovations. rho = 0 is half_power_point."""
+    """cbar_half and b_T under AR(1) innovations. rho = 0 is tangency_point."""
     if rho == 0.0:
-        return half_power_point(T, lambdas, alpha, target, bracket, xtol)
+        return tangency_point(T, lambdas, alpha, target, bracket, xtol)
     Z = design_Z(T, lambdas)
 
     def g(cb):

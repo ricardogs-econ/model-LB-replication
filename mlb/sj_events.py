@@ -1,18 +1,20 @@
 """Break dates of the sensitivity design SJ (inputs/sj_dates.csv).
 
-SJ is the principal design E plus the systemic banking crises of each currency's
+SJ is the design S-JST of Section S4.4 of the supplement (the crisis design of Section 6.4
+of the article): design E plus the systemic banking crises of each currency's
 issuing country (inputs/jst_crises.csv, built by build_jst_crises.py). A crisis that
 starts in year Y is dated at tau = Y + 1, the first full year after the onset; the
 dates of E are those of regime_events.py with the same date rule. Episodes are merged
-by the rule of the principal design: events whose dates are in the same or in
+by the rule of design E: events whose dates are in the same or in
 consecutive years are one episode dated at the earliest, and a one-observation regime
 at either end of the sample drops its break (regime_events.merge_regimes). The crises
-of the United States are not dated as breaks common to the panel, and New Zealand has
-none in the database, so its design is E.
+of the United States are not dated as breaks common to the panel. New Zealand is not in
+the database and Canada has no crisis in the window, so their design is E.
 
 Every kept date records where it comes from (E, JST or both), the dates it absorbed,
 and whether the event that dates it, or one it absorbed, is the adoption of a float
-(clause E2(i) of the events file), the mark an analysis of variance regimes needs.
+(clause E2(i) of the events file), the mark that mlb/ppp_variance_scope.py reads
+(float_marks).
 
 The file is generated, never typed:
 
@@ -44,7 +46,7 @@ SJ_DATES = os.path.join(_ROOT, "inputs", "sj_dates.csv")
 # the run record of --write (output/, not part of the inputs)
 SJ_MANIFEST = os.path.join(paths.OUTPUT, "inputs", "sj_dates.manifest.json")
 COLUMNS = ["currency", "tau", "break_pos", "m", "sources", "merged", "float_mark"]
-M_MAX = 5  # the model admits at most five level breaks
+M_MAX = 5  # the model admits at most five level shifts
 
 
 def is_float_adoption(row):
@@ -152,7 +154,7 @@ def manifest_text(data):
 
 
 def load(path=SJ_DATES):
-    """The committed file as {currency: [row, ...]} in file order."""
+    """The shipped file (inputs/sj_dates.csv) as {currency: [row, ...]} in file order."""
     with open(path, encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     if not rows or list(rows[0].keys()) != COLUMNS:

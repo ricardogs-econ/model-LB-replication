@@ -1,20 +1,24 @@
-"""The prose numbers read off the article's grid, T from 45 to 300 (the abstract and
-Sections 1, 4, 5 and 7 of the article; supplement S4.1).
+"""The prose numbers read off the article's grid, T from 45 to 300 (Sections 4.1, 4.3
+and 5 of the article and the caption of Table 1; Sections S3.1, S3.4 and S3.5 of the
+supplement).
 
 No simulation and no exact computation: this producer reads only reference files that
 the package ships and writes one JSON with the numbers the text prints about the
-grid of break configurations. Every value is written at full precision; the text
-rounds them. Every input but Table 2's blocks holds the grid's T only; the blocks
-also hold T = 30 for m = 0, 1, 2 (the cells of Table S1's agreement checks), and the
-interpolation of Table 2 is computed on the T it prints (T >= T_MIN_TABLE_2 = 45).
+grid of break configurations, and some numbers the text does not quote (among them the
+leave-one-out interpolation error of the block 5% values of mlb/critical_values_blocks.py).
+Every value is written at full precision; the text rounds them. Every input but the blocks
+of mlb/critical_values_blocks.py holds the grid's T only; the blocks also hold T = 30
+for m = 0, 1, 2 (the cells of the agreement checks of mlb/ar1_size_power.py), and the
+interpolation of the block 5% values is computed on the T of the grid of Table 2
+(T >= T_MIN_TABLE_2 = 45).
 
 Inputs (reference/):
-  calibration/cbar_surface_exact/cbar_surface_exact.csv   exact half-power points
+  calibration/cbar_surface_exact/cbar_surface_exact.csv   exact tangency points
   calibration/surface_summaries/surface_cells.csv         within-cell dispersion
   calibration/rule_comparison/rule_configs.csv            the rule against -7
   calibration/rule_comparison/rule_levels.csv             power of -7, its se
   calibration/critical_values_blocks/critical_values_blocks.json
-                                                          tab:cv, block se
+                                                          block 5% values, se
   calibration/maic_lag_zero/maic_k0_share_table.csv       MAIC lag-zero shares
   serial_dependence/ar1_size_power/ar1_maic_cv.csv        MAIC critical values
   serial_dependence/ar1_recalibration/ar1_recalibration_envelope.csv
@@ -30,10 +34,11 @@ attains each, in the units of the value: for the rule, se_delta_w4 or se_delta_c
 of rule_configs.csv (x 100) and, for the power of -7, se_power of rule_levels.csv (its
 power checked equal to rule_configs.csv's); for the shares, se of
 maic_k0_share_table.csv; for the MAIC critical values, se_quantile of
-ar1_maic_cv.csv; for Table 2's, se_between_blocks of critical_values_blocks.json (its
-mean checked equal to the six-decimal value of ar1_maic_cv.csv); for their distance,
-the root of the sum of the two squared se (the two come from independent
-simulations). The largest error of Table 2's interpolation in 1/T, leaving one T out,
+ar1_maic_cv.csv; for the block values, se_between_blocks of critical_values_blocks.json
+(its mean checked equal to the six-decimal value of ar1_maic_cv.csv); for their
+distance, the root of the sum of the two squared se (the two come from independent
+simulations). The largest error of the interpolation of the block 5% values in 1/T,
+leaving one T out,
 is (1 - t) q_lo + t q_hi - q_T at the attaining cell, q_lo and q_hi the 5% values at
 the two neighbors of T and t the weight of the upper one; its se is
 sqrt(((1 - t) se_lo)^2 + (t se_hi)^2 + se_T^2), from se_between_blocks of
@@ -227,7 +232,7 @@ def rule_numbers(rule_configs, levels):
     return out
 
 
-# ----------------------------------------------------------------- tab:cv, block se
+# --------------------------------------------- block 5% values of critical_values_blocks
 def leave_one_out(table, tmin):
     """Linear interpolation in 1/T between the neighbors of each interior T, by m:
     the error (interpolated minus tabulated value) and its se from the se of the three
@@ -313,7 +318,7 @@ def ar1_numbers(cv, blocks):
     tab = [blocks["cells"][f"m{m}_T{T}_const"]["mzt_5.0%"] for m, T in zip(a.m, a["T"])]
     for t, v, m, T in zip(tab, a.cv_const_tabcv, a.m, a["T"]):
         if abs(t["mean"] - v) > 5e-7:
-            raise ValueError(f"tab:cv at m = {m}, T = {T}: {v} is not the block mean")
+            raise ValueError(f"tabcv_full_percentiles.csv at m = {m}, T = {T}: {v} is not the block mean")
     a["se_tabcv"] = [t["se_between_blocks"] for t in tab]
     a["se_distance"] = np.sqrt(a.se_quantile**2 + a.se_tabcv**2)
     return dict(

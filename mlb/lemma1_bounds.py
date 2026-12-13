@@ -1,10 +1,11 @@
-"""Lemma 1 of the article (the Gram matrix of the quasi-differenced level regressors),
-checked in exact rational arithmetic on 3,004 designs (proof in supplement S2).
+"""Lemma 1 of the article (Section 3.1: the Gram matrix of the quasi-differenced level
+regressors), checked in exact rational arithmetic on 3,004 designs (the proof is in
+Section S2.2 of the supplement; the checks below follow its steps (a)-(e)).
 
 A design is (T, tau_1 < ... < tau_m, cbar) with 1 <= tau_1 and tau_m <= T - 1. The
 regressors are the constant and the level dummies DU_{j,t} = 1{t > tau_j},
 t = 1, ..., T (tau_0 := 0 gives the constant), and quasi-differencing at
-abar = 1 + cbar/T keeps the first row (supplement S1.1, N2): x^abar_1 = x_1 and
+abar = 1 + cbar/T keeps the first row (Section S1 of the supplement, (N2)): x^abar_1 = x_1 and
 x^abar_t = x_t - abar x_{t-1} for t >= 2. Z^abar has the columns z_0, ..., z_m,
 G_T = Z^abar' Z^abar and D = G_T - I. Nothing is rounded: with cbar = p/q in lowest
 terms and s = T q, the columns s z_j are built from the dummies by the recursion
@@ -12,10 +13,10 @@ s x_t - (s + p) x_{t-1} in integers, G_T = (s Z^abar)'(s Z^abar) / s^2 is a
 fractions.Fraction, and so is every quantity derived from it. Each design is checked
 for:
 
-  qd_step     eq. (qd-step): z_{j,t} = 1{t = tau_j + 1} - (cbar/T) 1{t > tau_j + 1};
-  gram_exact  eq. (Gram-exact): (G_T)_jj = 1 + cbar^2 (T - tau_j - 1)/T^2 and
+  qd_step     equation (7): z_{j,t} = 1{t = tau_j + 1} - (cbar/T) 1{t > tau_j + 1};
+  gram_exact  equation (8): (G_T)_jj = 1 + cbar^2 (T - tau_j - 1)/T^2 and
               (G_T)_jk = -cbar/T + cbar^2 (T - tau_max(j,k) - 1)/T^2 for j != k;
-  expansion   eq. (Gram-qd): for lambda_j = (tau_j + f)/T with f in {0, 1/2,
+  expansion   equation (9): for lambda_j = (tau_j + f)/T with f in {0, 1/2,
               999/1000} (so that floor(lambda_j T) = tau_j) and lambda_0 = 0, every
               entry of G_T - I - B(cbar, lambda)/T lies in [-cbar^2/T^2, 0], and
               |B_jk| <= |cbar| + cbar^2;
@@ -48,7 +49,8 @@ Output (output/supplement_appendix/lemma1_bounds/, or --out-dir): lemma1_bounds.
 (the designs' description and sha256, the number of designs passing each check and
 the failures) and lemma1_bounds.manifest.json (the parameters, the seed and the
 output's sha256; nothing time- or machine-dependent). --check compares the JSON with
-reference/theory/lemma1_bounds/ byte for byte (LF). The exit code is
+reference/theory/lemma1_bounds/ byte for byte (LF) and, if the bytes differ, key by
+key (strings and integers equal, floats to a relative 1e-9). The exit code is
 non-zero on any failed check or difference. About 15 seconds.
 
     python mlb/lemma1_bounds.py [--out-dir D] [--check]
@@ -93,11 +95,11 @@ CHECKS = (
     "e_lower",
 )
 DESCRIPTION = dict(
-    qd_step="z_jt = 1{t = tau_j + 1} - (cbar/T) 1{t > tau_j + 1} (eq. qd-step)",
+    qd_step="z_jt = 1{t = tau_j + 1} - (cbar/T) 1{t > tau_j + 1} (equation (7) of the article)",
     gram_exact="(G_T)_jj = 1 + cbar^2 (T - tau_j - 1)/T^2, (G_T)_jk = -cbar/T + "
-    "cbar^2 (T - tau_max(j,k) - 1)/T^2 (eq. Gram-exact)",
+    "cbar^2 (T - tau_max(j,k) - 1)/T^2 (equation (8) of the article)",
     expansion="G_T - I - B/T in [-cbar^2/T^2, 0] entrywise and |B_jk| <= |cbar| + "
-    "cbar^2, lambda_j T - tau_j in {0, 1/2, 999/1000} (eq. Gram-qd)",
+    "cbar^2, lambda_j T - tau_j in {0, 1/2, 999/1000} (equation (9) of the article)",
     a_diagonal="D_jj in [0, cbar^2/T), D_00 > 0 (proof step a)",
     b_offdiag="D_jk in [|cbar|/T, (|cbar| + cbar^2)/T), j != k (proof step b)",
     c_trace="0 < tr D < (m + 1) cbar^2/T (proof step c)",
@@ -271,8 +273,8 @@ def run(designs):
         count_c[str(cbar)] = count_c.get(str(cbar), 0) + 1
     text = design_text(designs)
     return dict(
-        statement="Lemma 1 (lem:design): eqs. qd-step, Gram-exact, Gram-qd and "
-        "Gram-bounds, with proof steps (a)-(e) of supplement S2",
+        statement="Lemma 1: equations (7)-(10) of the article, with the proof steps "
+        "(a)-(e) of Section S2.2 of the supplement",
         arithmetic="exact rational (fractions.Fraction); spectral-norm bounds "
         "decided by positive definiteness of x I -/+ D",
         designs=dict(
@@ -309,8 +311,8 @@ RTOL = 1e-9
 
 
 def _same_json(x, y):
-    """Structure, strings and integers equal; floats to a relative RTOL (a root or an
-    input regenerated on another platform moves in its last digits)."""
+    """Structure, strings and integers equal; floats to a relative RTOL (the JSON of
+    this module holds integers, strings and booleans only)."""
     if isinstance(x, dict) and isinstance(y, dict):
         return x.keys() == y.keys() and all(_same_json(x[k], y[k]) for k in x)
     if isinstance(x, list) and isinstance(y, list):

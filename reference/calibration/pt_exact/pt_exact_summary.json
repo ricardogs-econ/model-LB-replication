@@ -1,0 +1,77 @@
+{
+ "fingerprint": "102cd8ab3ab5fba1",
+ "cbar": -7.0,
+ "n_rows": 555,
+ "n_designs": 467,
+ "sets": {
+  "cvb": 51,
+  "surface": 432,
+  "designs": 54,
+  "figure1": 18
+ },
+ "asy": {
+  "pt": {
+   "1": 1.99,
+   "2.5": 2.55,
+   "5": 3.26,
+   "10": 4.48
+  },
+  "mza": {
+   "1": -13.8,
+   "5": -8.1,
+   "10": -5.7
+  },
+  "msb": {
+   "1": 0.174,
+   "5": 0.233,
+   "10": 0.275
+  },
+  "mpt": {
+   "1": 1.78,
+   "5": 3.17,
+   "10": 4.45
+  },
+  "sources": {
+   "pt": "ERS (1996), Table I",
+   "mza": "Ng and Perron (2001), Table 1, p = 0, cbar = -7 (working paper)",
+   "msb": "Ng and Perron (2001), Table 1, p = 0, cbar = -7 (working paper)",
+   "mpt": "Ng and Perron (2001), Table 1, p = 0, cbar = -7 (working paper)"
+  }
+ },
+ "imhof": {
+  "epsabs": 1e-12,
+  "epsrel": 1e-10,
+  "limit": 2000,
+  "tight": {
+   "epsabs": 1e-14,
+   "epsrel": 1e-13,
+   "limit": 20000
+  },
+  "eig_tol": 1e-12,
+  "xtol": 1e-12
+ },
+ "error_budget": {
+  "max_abs_err_P_at_cv": 4.890085963358565e-11,
+  "max_cv_err": 1.7232333293546056e-08,
+  "max_cv_err_over_rounding_margin": 5.734838947965835,
+  "n_cv_err_not_below_rounding_margin": 2,
+  "max_abs_level_error": 7.086276010426218e-13,
+  "max_abs_err_P_size": 4.893088499546181e-11,
+  "max_abs_err_P_power": 4.649123359495349e-11
+ },
+ "ridge": {
+  "ridge": 1e-10,
+  "max_abs_shift": 4.803730746516521e-10,
+  "max_rel_shift": 3.756598849470052e-11
+ },
+ "floor": {
+  "floor": 1e-10,
+  "c": [
+   0.0,
+   -20.0
+  ],
+  "max_log10_bound": -115.80872228257961
+ },
+ "wall_seconds": 1166.7133119106293,
+ "read_from_checkpoints": 0
+}

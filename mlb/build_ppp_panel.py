@@ -4,7 +4,7 @@ Data building: this module needs the raw downloads named below (BIS WS_XRU, WDI
 FP.CPI.TOTL), and neither the quick nor the full mode runs it. The panel it writes
 ships in inputs/.
 
-The real exchange rate of currency i against the US dollar (Section 6 of the article):
+The real exchange rate of currency i against the US dollar (Section 6.1 of the article):
 
     q_it = ln X_it + ln P_US,t - ln P_it
 
@@ -50,7 +50,8 @@ WB_CPI_URL = (
 BIS_ZIP, BIS_ANNUAL, WB_JSON = ("WS_XRU_csv_flat.zip", "bis_xru_annual_A.csv",
                                 "wb_cpi.json")
 # ISO 4217 currency -> ISO 3166 alpha-2 area of its issuer (the BIS REF_AREA and the WDI
-# country id)
+# country id); ISK and TRY are not in the shipped panel: they fail the inflation
+# condition C3 (C3 = 0 in inputs/ppp_sweep/sweep_gates.csv)
 CURRENCY_AREA = {"AUD": "AU", "CAD": "CA", "CHF": "CH", "DKK": "DK", "GBP": "GB",
                  "JPY": "JP", "NOK": "NO", "NZD": "NZ", "SEK": "SE", "ISK": "IS",
                  "TRY": "TR"}

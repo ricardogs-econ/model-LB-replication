@@ -1,0 +1,526 @@
+{
+ "propflat": {
+  "part_i_gap": [
+   {
+    "T": 50,
+    "power_m0": 0.4500584393831495,
+    "power_m2_min": 0.3660801808973725,
+    "power_m2_max": 0.3908713554397922,
+    "gap_max": 0.083978258485777,
+    "gap_min": 0.05918708394335731,
+    "T_gap_max": 4.19891292428885,
+    "T_gap_min": 2.9593541971678654
+   },
+   {
+    "T": 100,
+    "power_m0": 0.4636515519829747,
+    "power_m2_min": 0.4003297548781859,
+    "power_m2_max": 0.42607744946200143,
+    "gap_max": 0.0633217971047888,
+    "gap_min": 0.03757410252097326,
+    "T_gap_max": 6.33217971047888,
+    "T_gap_min": 3.7574102520973263
+   },
+   {
+    "T": 200,
+    "power_m0": 0.47741240942314866,
+    "power_m2_min": 0.4347655684282139,
+    "power_m2_max": 0.4550820954557917,
+    "gap_max": 0.042646840994934765,
+    "gap_min": 0.022330313967356963,
+    "T_gap_max": 8.529368198986953,
+    "T_gap_min": 4.466062793471393
+   },
+   {
+    "T": 400,
+    "power_m0": 0.48711497401570847,
+    "power_m2_min": 0.46143184997167125,
+    "power_m2_max": 0.4746826427909097,
+    "gap_max": 0.02568312404403722,
+    "gap_min": 0.012432331224798754,
+    "T_gap_max": 10.273249617614887,
+    "T_gap_min": 4.9729324899195015
+   }
+  ],
+  "part_iii_rate": [
+   {
+    "m": 1,
+    "T": 50,
+    "T_abs_cbar_half_plus_7_over_m1": 39.93876864829811,
+    "max_cbar_half": -8.145598651555975
+   },
+   {
+    "m": 1,
+    "T": 100,
+    "T_abs_cbar_half_plus_7_over_m1": 53.94559593156103,
+    "max_cbar_half": -7.692056159154675
+   },
+   {
+    "m": 1,
+    "T": 200,
+    "T_abs_cbar_half_plus_7_over_m1": 62.48170054695814,
+    "max_cbar_half": -7.379416885957488
+   },
+   {
+    "m": 1,
+    "T": 400,
+    "T_abs_cbar_half_plus_7_over_m1": 67.00714092963018,
+    "max_cbar_half": -7.199776903961527
+   },
+   {
+    "m": 2,
+    "T": 50,
+    "T_abs_cbar_half_plus_7_over_m1": 40.34381882727386,
+    "max_cbar_half": -8.914308388681803
+   },
+   {
+    "m": 2,
+    "T": 100,
+    "T_abs_cbar_half_plus_7_over_m1": 52.83269053036398,
+    "max_cbar_half": -8.100153882796592
+   },
+   {
+    "m": 2,
+    "T": 200,
+    "T_abs_cbar_half_plus_7_over_m1": 60.42998555598758,
+    "max_cbar_half": -7.5834317717365884
+   },
+   {
+    "m": 2,
+    "T": 400,
+    "T_abs_cbar_half_plus_7_over_m1": 64.15061993733188,
+    "max_cbar_half": -7.301232455147968
+   }
+  ],
+  "note": "gap = power at cbar = c = -7 of the constant-only design minus that of two breaks; gap_max/gap_min = largest/smallest over the 15 two-break lattices (rows part=i of propflat_exact.csv, recomputed from the power_m7 rows of propflat_exact_configs.csv). part iii: rows scaled_from_m7 = T max_lambda |cbar_half + 7| / (m + 1)."
+ },
+ "half_lives": {
+  "table": [
+   {
+    "scheme": "rec",
+    "currency": "AUD",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": 4.263696171507342,
+    "irf_hl_mu_at_break_model_order": 5.096350390786009,
+    "p_own": 1,
+    "hl_mu_at_own_order": 4.263696171507342,
+    "irf_hl_mu_at_own_order": 5.096350390786009
+   },
+   {
+    "scheme": "rec",
+    "currency": "CAD",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": 6.477420670414932,
+    "irf_hl_mu_at_break_model_order": 7.355585254891132,
+    "p_own": 1,
+    "hl_mu_at_own_order": 6.477420670414932,
+    "irf_hl_mu_at_own_order": 7.355585254891132
+   },
+   {
+    "scheme": "rec",
+    "currency": "CHF",
+    "admitted": false,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": 3.387720467603922,
+    "irf_hl_mu_at_break_model_order": 3.4121721488668677,
+    "p_own": 0,
+    "hl_mu_at_own_order": 3.387720467603922,
+    "irf_hl_mu_at_own_order": 3.4121721488668677
+   },
+   {
+    "scheme": "rec",
+    "currency": "DKK",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": 5.716176757484634,
+    "irf_hl_mu_at_break_model_order": 5.728390222768946,
+    "p_own": 1,
+    "hl_mu_at_own_order": 2.679885338131117,
+    "irf_hl_mu_at_own_order": 3.6054092549954158
+   },
+   {
+    "scheme": "rec",
+    "currency": "GBP",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": 5.463100970503671,
+    "irf_hl_mu_at_break_model_order": 5.4788936872434455,
+    "p_own": 1,
+    "hl_mu_at_own_order": 2.5869582500244626,
+    "irf_hl_mu_at_own_order": 3.4707052411374315
+   },
+   {
+    "scheme": "rec",
+    "currency": "JPY",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": 41.430278700387035,
+    "irf_hl_mu_at_break_model_order": 44.20760345287175,
+    "p_own": 1,
+    "hl_mu_at_own_order": 41.430278700387035,
+    "irf_hl_mu_at_own_order": 44.20760345287175
+   },
+   {
+    "scheme": "rec",
+    "currency": "NOK",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": Infinity,
+    "irf_hl_mu_at_break_model_order": Infinity,
+    "p_own": 0,
+    "hl_mu_at_own_order": Infinity,
+    "irf_hl_mu_at_own_order": Infinity
+   },
+   {
+    "scheme": "rec",
+    "currency": "NZD",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": 2.756524872268874,
+    "irf_hl_mu_at_break_model_order": 3.816784453779112,
+    "p_own": 1,
+    "hl_mu_at_own_order": 2.756524872268874,
+    "irf_hl_mu_at_own_order": 3.816784453779112
+   },
+   {
+    "scheme": "rec",
+    "currency": "SEK",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": Infinity,
+    "irf_hl_mu_at_break_model_order": Infinity,
+    "p_own": 0,
+    "hl_mu_at_own_order": Infinity,
+    "irf_hl_mu_at_own_order": Infinity
+   },
+   {
+    "scheme": "wild",
+    "currency": "AUD",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": 4.285699649637092,
+    "irf_hl_mu_at_break_model_order": 5.119642900418843,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "CAD",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": 6.2873498678435595,
+    "irf_hl_mu_at_break_model_order": 7.165780758831747,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "CHF",
+    "admitted": false,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": 3.5378235010701564,
+    "irf_hl_mu_at_break_model_order": 3.562094521416785,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "DKK",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": 6.062140485843041,
+    "irf_hl_mu_at_break_model_order": 6.065527685535745,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "GBP",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": 5.799375222596547,
+    "irf_hl_mu_at_break_model_order": 5.8088431822618825,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "JPY",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": Infinity,
+    "irf_hl_mu_at_break_model_order": Infinity,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "NOK",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": Infinity,
+    "irf_hl_mu_at_break_model_order": Infinity,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "NZD",
+    "admitted": true,
+    "p_break_model": 1,
+    "hl_mu_at_break_model_order": 2.7568346146968206,
+    "irf_hl_mu_at_break_model_order": 3.8170492016911766,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   },
+   {
+    "scheme": "wild",
+    "currency": "SEK",
+    "admitted": true,
+    "p_break_model": 0,
+    "hl_mu_at_break_model_order": Infinity,
+    "irf_hl_mu_at_break_model_order": Infinity,
+    "p_own": null,
+    "hl_mu_at_own_order": null,
+    "irf_hl_mu_at_own_order": null
+   }
+  ],
+  "medians_admitted_eight": [
+   {
+    "scheme": "rec",
+    "n": 8,
+    "median_hl_mu_at_break_model_order": 6.096798713949783,
+    "median_hl_mu_at_own_order": 5.370558420961137
+   },
+   {
+    "scheme": "wild",
+    "n": 8,
+    "median_hl_mu_at_break_model_order": 6.174745176843301,
+    "median_hl_mu_at_own_order": null
+   }
+  ],
+  "admitted": [
+   "AUD",
+   "CAD",
+   "DKK",
+   "GBP",
+   "JPY",
+   "NOK",
+   "NZD",
+   "SEK"
+  ],
+  "median_rule": "mlb/ppp_application.median_inf: sort (inf largest); n = 8 even: mean of the 4th and 5th values, inf if either is inf",
+  "note": "CM_own@E exists only in the recursive scheme (mlb/ppp_half_lives.py: 'E, recursive only: CM_own'); hl_mu is HL(alpha_GB), the grid-bootstrap point; irf_hl_mu the impulse-response half-life at alpha_GB."
+ },
+ "berger_boos": {
+  "rows": [
+   {
+    "currency": "AUD",
+    "cfg": "b11-13",
+    "p_hat": "1",
+    "mzt_obs": "-2.469790412657977",
+    "status": "ok",
+    "n_points": "9",
+    "n_equal_center": "0",
+    "root_bound": "0.995",
+    "argmax_k": "8",
+    "p_max": "0.08234",
+    "p_max_se": "0.0012293097608007512",
+    "p_BB": "0.09233999999999999",
+    "p_check": "0.08518",
+    "p_check_se": "0.0012483939089886654",
+    "p_BB_check": "0.09518",
+    "center_vs_II_z": "-0.06424010879559844"
+   },
+   {
+    "currency": "CAD",
+    "cfg": "b13",
+    "p_hat": "1",
+    "mzt_obs": "-1.0507445081954394",
+    "status": "ok",
+    "n_points": "9",
+    "n_equal_center": "0",
+    "root_bound": "0.995",
+    "argmax_k": "1",
+    "p_max": "0.44914",
+    "p_max_se": "0.0022244696464550824",
+    "p_BB": "0.45914",
+    "p_check": "0.44806",
+    "p_check_se": "0.0022239704872142525",
+    "p_BB_check": "0.45806",
+    "center_vs_II_z": "1.8392253398685825"
+   },
+   {
+    "currency": "CHF",
+    "cfg": "b13-42",
+    "p_hat": "0",
+    "mzt_obs": "-2.1901842901238995",
+    "status": "not applicable (p_hat = 0)",
+    "n_points": null,
+    "n_equal_center": null,
+    "root_bound": null,
+    "argmax_k": null,
+    "p_max": null,
+    "p_max_se": null,
+    "p_BB": null,
+    "p_check": null,
+    "p_check_se": null,
+    "p_BB_check": null,
+    "center_vs_II_z": null
+   },
+   {
+    "currency": "DKK",
+    "cfg": "b13",
+    "p_hat": "0",
+    "mzt_obs": "-1.540328886421915",
+    "status": "not applicable (p_hat = 0)",
+    "n_points": null,
+    "n_equal_center": null,
+    "root_bound": null,
+    "argmax_k": null,
+    "p_max": null,
+    "p_max_se": null,
+    "p_BB": null,
+    "p_check": null,
+    "p_check_se": null,
+    "p_BB_check": null,
+    "center_vs_II_z": null
+   },
+   {
+    "currency": "GBP",
+    "cfg": "b13-20",
+    "p_hat": "0",
+    "mzt_obs": "-1.1012088752576852",
+    "status": "not applicable (p_hat = 0)",
+    "n_points": null,
+    "n_equal_center": null,
+    "root_bound": null,
+    "argmax_k": null,
+    "p_max": null,
+    "p_max_se": null,
+    "p_BB": null,
+    "p_check": null,
+    "p_check_se": null,
+    "p_BB_check": null,
+    "center_vs_II_z": null
+   },
+   {
+    "currency": "JPY",
+    "cfg": "b13",
+    "p_hat": "1",
+    "mzt_obs": "-0.24277668588289616",
+    "status": "ok",
+    "n_points": "9",
+    "n_equal_center": "0",
+    "root_bound": "0.995",
+    "argmax_k": "1",
+    "p_max": "0.85338",
+    "p_max_se": "0.0015819138762903622",
+    "p_BB": "0.86338",
+    "p_check": "0.85662",
+    "p_check_se": "0.0015673045370954552",
+    "p_BB_check": "0.8666200000000001",
+    "center_vs_II_z": "-0.021735751855839258"
+   },
+   {
+    "currency": "NOK",
+    "cfg": "b13-20",
+    "p_hat": "0",
+    "mzt_obs": "-0.8596575103756194",
+    "status": "not applicable (p_hat = 0)",
+    "n_points": null,
+    "n_equal_center": null,
+    "root_bound": null,
+    "argmax_k": null,
+    "p_max": null,
+    "p_max_se": null,
+    "p_BB": null,
+    "p_check": null,
+    "p_check_se": null,
+    "p_BB_check": null,
+    "center_vs_II_z": null
+   },
+   {
+    "currency": "NZD",
+    "cfg": "b12",
+    "p_hat": "1",
+    "mzt_obs": "-0.8181394518751641",
+    "status": "ok",
+    "n_points": "9",
+    "n_equal_center": "0",
+    "root_bound": "0.995",
+    "argmax_k": "1",
+    "p_max": "0.59306",
+    "p_max_se": "0.0021969972070988164",
+    "p_BB": "0.60306",
+    "p_check": "0.59918",
+    "p_check_se": "0.0021916355883221097",
+    "p_BB_check": "0.60918",
+    "center_vs_II_z": "-1.6687121512139034"
+   },
+   {
+    "currency": "SEK",
+    "cfg": "b13-20",
+    "p_hat": "0",
+    "mzt_obs": "-1.0162253343524588",
+    "status": "not applicable (p_hat = 0)",
+    "n_points": null,
+    "n_equal_center": null,
+    "root_bound": null,
+    "argmax_k": null,
+    "p_max": null,
+    "p_max_se": null,
+    "p_BB": null,
+    "p_check": null,
+    "p_check_se": null,
+    "p_BB_check": null,
+    "center_vs_II_z": null
+   }
+  ],
+  "note": "one row per currency, design E (cfg = the currency's E configuration); mlb/ppp_application.py: p_hat = 0 not applicable (empty); p_hat = 1, 9 points on phi_hat +- z_.995 se (n_points), root bound max(0.995, max|root|); p_max = max_k p(phi_k) (simulated, se p_max_se), p_BB = p_max + 0.01 (the Berger-Boos p-value); the argmax point (argmax_k) re-simulated on an independent stream: p_check (se p_check_se), p_BB_check = p_check + 0.01; center_vs_II_z = (p at the center - p of column II) / sqrt of the sum of their squared se (a consistency check)."
+ },
+ "holm_pt": {
+  "design": "E",
+  "universe": "N8",
+  "n": 8,
+  "p_pt_II": {
+   "AUD": 0.02296,
+   "CAD": 0.36627,
+   "DKK": 0.220125,
+   "GBP": 0.404085,
+   "JPY": 0.371135,
+   "NOK": 0.388975,
+   "NZD": 0.58732,
+   "SEK": 0.470215
+  },
+  "p_pt_II_holm": {
+   "AUD": 0.18368,
+   "CAD": 1.0,
+   "DKK": 1.0,
+   "GBP": 1.0,
+   "JPY": 1.0,
+   "NOK": 1.0,
+   "NZD": 1.0,
+   "SEK": 1.0
+  },
+  "note": "column II P_T p-values of the admitted eight under design E (ppp_pt_sets.csv, set E, p_pt_II) adjusted by Holm's step-down procedure (mlb/ppp_application.holm), as readings.csv adjusts the MZ_t p-values (N8, p_II_holm); no simulation."
+ },
+ "inputs": {
+  "reference/calibration/propflat_exact/propflat_exact.csv": "d356a42581b93e5d6ca12415a001224cb8854cb9b552bf5e2e75a53c3758397a",
+  "reference/calibration/propflat_exact/propflat_exact_configs.csv": "3011ceae2f357fffcafca5bfd93e44c638af574ab884cc2e970163a26bcb2d9f",
+  "reference/application/main/hl_cells.csv": "274ab30f5e83062f6c881d443c253c51391f1c94a22c6b8782aacbacf85e3d40",
+  "reference/application/main/ppp_berger_boos_summary.csv": "31c9a657030ddbb9075082e25b8b4cc52c6e9622eec48ac27a150a4dd77f40f9",
+  "reference/application/main/series_summary.json": "727c84c36da7903dc5164647217ebdee183b3a869dd174a043beb164997a06d3",
+  "reference/application/ppp_pt/ppp_pt_sets.csv": "0424ea6ff0678e87cdfe44a204c1798220efcc8538819b99c3cea0333ef4258c"
+ }
+}

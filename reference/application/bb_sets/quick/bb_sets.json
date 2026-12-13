@@ -1,0 +1,13 @@
+{
+ "fingerprint": "707d759625774554",
+ "positions": "2749-2781",
+ "R_per_point": 500,
+ "designs": [
+  "S2 AUD b2-4-10-13",
+  "S1 NZD b6-9-12",
+  "S1 AUD b2-4-11-13"
+ ],
+ "chunks_read_from_checkpoints": 0,
+ "jobs": 6,
+ "wall_seconds": 36.751487255096436
+}

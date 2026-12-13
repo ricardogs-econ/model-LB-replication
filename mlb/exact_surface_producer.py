@@ -1,4 +1,7 @@
-"""Table 1 of the article (tab:cbar): the exact half-power points of Model LB.
+"""Table 1 of the article: the exact tangency points of Model LB (Panel A).
+
+Printed in Panel A of Table 1 and in Section 4.1 of the article (also in Section 1),
+and used in Sections S3.1 and S3.4 of the supplement.
 
 For each break configuration (m, T, lambda), cbar_half is the root of pi_T(cbar) = 1/2,
 where pi_T(cbar) is the power, on the diagonal c = cbar, of the 5% point-optimal test
@@ -10,19 +13,30 @@ there is no seed.
 
 The configurations are kernel_numba.enumerate_configs(kernel_numba.DEFAULTS), the
 grid of the article (Table 1 and Section 4.1): T in {45, 50, 60, 80, 100, 150, 200,
-300}, m = 0, ..., 5 with T at least DEFAULTS["m_min_T"][m] (45, 45, 45, 45, 60, 80),
-and break fractions on the equispaced lattices of make_lambdas; 404 configurations.
+300}, m = 0, ..., 5 at every T (DEFAULTS["m_min_T"][m] = 45 for every m), and break
+fractions on the equispaced lattices of make_lambdas (1, 7, 15, 20, 5 and 6 per T for
+m = 0, ..., 5); 432 configurations in 48 cells.
 
 Outputs (default output/critical_values/cbar_surface_exact/):
   cbar_surface_exact.csv   one row per configuration:
       config_key, T, m, lambda1..lambda5  the configuration (kernel_numba.config_key)
-      cbar_half_exact                     the half-power point
+      cbar_half_exact                     the tangency point
       b_T                                 the 5% null quantile of L_T at cbar_half_exact
       imhof_tol, break_convention         the integration tolerance and the break dates
       The values are exact: they carry no simulation error.
-  tab_cbar_mT_exact.tex    Table 1: the mean of cbar_half_exact over the
-                           configurations of each (m, T) cell, in the layout of the
-                           article
+  tab_cbar_mT_exact.tex    Table 1 as the article prints it, line for line: its
+                           caption and note, Panel A (the mean of cbar_half_exact over the
+                           configurations of each (m, T) cell), Panel B (rendered
+                           from reference/theory/limit_cv_size/limit_cv_designs.csv
+                           and limit_cv_summary.json and the level of
+                           reference/theory/limit_envelope/limit_envelope.json: per
+                           (m, T) the size of the limiting 5% critical value b_inf in
+                           percent and the power of the exact test at cbar = c = -7,
+                           as ranges over the designs: the constant-only design and
+                           the 53 break configurations of the grid at T = 50
+                           (mlb/general_designs.py), at T = 50, 100, 200 and 400;
+                           mlb/limit_cv_size.py computes them, step limit_cv_rows or
+                           full_limit_cv_size)
   cbar_surface_exact.manifest.json   the grid, the parameters, the conventions, the
                            sha256 of the source modules (of their LF bytes) and of
                            the outputs; nothing time- or machine-dependent.
@@ -37,7 +51,7 @@ cbar_half_exact and b_T to 1e-6 absolute (the root of pi_T = 1/2 is bracketed to
 xtol = 1e-6, and the last digits of the symmetric eigensolver and of the adaptive
 quadrature can differ between platforms and library versions).
 
-A full run takes at most about 404 x 3.5 / N seconds with --jobs N (about 24
+A full run takes at most about 432 x 3.5 / N seconds with --jobs N (about 25
 CPU-minutes, an upper bound); that estimate is printed first.
 
     python mlb/exact_surface_producer.py [--out-dir D] [--jobs N]
@@ -107,7 +121,7 @@ COLUMNS = [
 IMHOF_TOL = (
     f"epsabs={EX.IMHOF_EPSABS:g},epsrel={EX.IMHOF_EPSREL:g},limit={EX.IMHOF_LIMIT}"
 )
-_ROOT_DEFAULTS = inspect.signature(EX.half_power_point).parameters  # bracket, xtol
+_ROOT_DEFAULTS = inspect.signature(EX.tangency_point).parameters  # bracket, xtol
 _QUANTILE_DEFAULTS = inspect.signature(EX.quantile).parameters  # xtol of the null cv
 ABS_COLUMNS = ("cbar_half_exact", "b_T")
 TOL = 1e-6
@@ -130,9 +144,9 @@ def configurations():
 
 # --------------------------------------------------------- one configuration
 def one(T, m, lambdas, key):
-    """The CSV row of one configuration: the exact half-power point."""
+    """The CSV row of one configuration: the exact tangency point."""
     lam = tuple(lambdas)
-    cbar, b_T = EX.half_power_point(T, lam)
+    cbar, b_T = EX.tangency_point(T, lam)
     row = dict(config_key=key, T=T, m=m)
     for i in range(1, 6):
         row[f"lambda{i}"] = lam[i - 1] if i <= len(lam) else ""
@@ -164,7 +178,7 @@ def read_rows(path):
     return rows
 
 
-# --------------------------------------------------------------- the tables
+# ---------------------------------------------------------------- the table
 def fmt2(x):
     """x at two decimals, rounded half up (away from zero) from its repr."""
     d = Decimal(repr(float(x))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -209,31 +223,143 @@ def _spread(summ):
     return multi, lo, hi, mean_range, mean_sd
 
 
-def table1_tex(rows):
-    """Table 1 (tab:cbar) of the article: the (m, T) cell means."""
+# Panel B of Table 1: the size of the limiting critical value and the power of the exact
+# test at cbar = c (mlb/limit_cv_size.py; reference/theory/limit_cv_size/), per m, as
+# ranges over the designs at each T
+PANEL_B_ROWS = (("size_limit_cv", r"size of $b_\infty$ (\%)", 100, 1),
+                ("power_exact", "power of the exact test", 1, 3))
+NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+                "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+                "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
+
+
+def count_text(n):
+    """A count as the caption prints it: in words up to twenty, in numerals beyond."""
+    return NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else str(n)
+
+
+def is_grid_lattice(b, T):
+    """True when the break designs of Panel B at T are the break configurations of the
+    grid at T = mlb/general_designs.T_DESIGN (the lattice of mlb/general_designs.py, by
+    its keys)."""
+    from mlb import general_designs as GD
+    if T != GD.T_DESIGN:
+        return False
+    want = {k for k, m, _lam in GD.lattice() if m >= 1}
+    got = {r["key"] for r in b["rows"] if int(r["T"]) == T and int(r["m"]) >= 1}
+    return got == want
+
+
+def half_up(x, d, scale=1):
+    """x (a float) times scale, rounded half up (away from zero) to d decimals from its
+    repr."""
+    v = Decimal(repr(float(x))) * scale
+    return f"{v.quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)}"
+
+
+def read_panel_b(designs=None, summary=None, envelope=None):
+    """The files of Panel B: limit_cv_designs.csv (one row
+    per design and T), limit_cv_summary.json (cbar, pi_inf) and limit_envelope.json (the
+    level of b_inf)."""
+    designs = paths.resolve("limit_cv_designs") if designs is None else designs
+    summary = paths.resolve("limit_cv_summary") if summary is None else summary
+    envelope = paths.resolve("limit_envelope") if envelope is None else envelope
+    with open(designs, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    with open(summary, encoding="utf-8") as fh:
+        summ = json.load(fh)
+    with open(envelope, encoding="utf-8") as fh:
+        env = json.load(fh)
+    if float(summ["cbar"]) != float(env["cbar"]):
+        raise SystemExit("limit_cv_summary.json and limit_envelope.json: cbar differs")
+    return dict(rows=rows, cbar=summ["cbar"], pi_inf=summ["pi_inf"], level=env["size"])
+
+
+def panel_b_cell(vals, scale, d):
+    """The range over the designs of a cell, rounded half up: one number when both ends
+    print alike."""
+    lo, hi = half_up(min(vals), d, scale), half_up(max(vals), d, scale)
+    return lo if lo == hi else f"{lo}--{hi}"
+
+
+def panel_b_lines(b):
+    """The tabular of Panel B: per m, the size of b_inf in percent and the power of the
+    exact test at cbar = c, as ranges over the designs of each (m, T)."""
+    ts = sorted({int(r["T"]) for r in b["rows"]})
+    ms = sorted({int(r["m"]) for r in b["rows"]})
+    nt = len(ts)
+    lines = [
+        "\\begin{tabular}{ll" + "r" * nt + "}",
+        "\\toprule",
+        f"\\multicolumn{{{nt + 2}}}{{l}}{{\\emph{{Panel B: distance to the limit at "
+        f"$\\bar c=c={integer(b['cbar'])}$}}}}\\\\",
+        "\\midrule",
+        "$m$ & & " + " & ".join((f"$T={t}$" if i == 0 else f"${t}$")
+                                for i, t in enumerate(ts)) + " \\\\",
+        "\\midrule",
+    ]
+    for m in ms:
+        for j, (col, label, scale, d) in enumerate(PANEL_B_ROWS):
+            cells_ = []
+            for t in ts:
+                vals = [float(r[col]) for r in b["rows"]
+                        if int(r["m"]) == m and int(r["T"]) == t]
+                if not vals:
+                    raise SystemExit(f"Panel B: no design with m = {m} at T = {t}")
+                cells_.append(panel_b_cell(vals, scale, d))
+            lines.append((f"{m}" if j == 0 else "") + f" & {label} & "
+                         + " & ".join(cells_) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    return lines
+
+
+def integer(x):
+    """A float that is an integer, printed as one (-7.0 -> -7)."""
+    if float(x) != int(float(x)):
+        raise SystemExit(f"not an integer: {x!r}")
+    return str(int(float(x)))
+
+
+def table1_tex(rows, panel_b=None):
+    """Table 1 of the article as printed, line for line: the caption (Panel A: the
+    tangency point, mean over the configurations of each cell; Panel B: cbar = c and
+    the level), Panel A (the cell means of cbar_half_exact over the configurations of
+    each (m, T)), Panel B (from read_panel_b(): the size of b_inf in percent and the
+    power of the exact test at cbar = c, as ranges over the designs of each (m, T))
+    and the note under the table (the spread of the cells of Panel A, b_inf, the
+    number of break configurations at the smallest T of Panel B and the limit values).
+    The note says that the break designs are those of Panel A when they are the
+    lattice of mlb/general_designs.py (is_grid_lattice)."""
+    b = read_panel_b() if panel_b is None else panel_b
     summ = cell_summary(rows)
     ms = sorted({m for m, _ in summ})
     ts = sorted({t for _, t in summ})
     multi, lo, hi, _, _ = _spread(summ)
     r_lo, r_hi = fmt2(multi[lo]["range"]), fmt2(multi[hi]["range"])
-    first = ",".join(str(min(t for mm, t in summ if mm == m)) for m in ms)
     nt = len(ts)
+    t_b = min(int(r["T"]) for r in b["rows"])
+    n_breaks = sum(1 for r in b["rows"] if int(r["T"]) == t_b and int(r["m"]) >= 1)
+    of_grid = " of Panel~A" if is_grid_lattice(b, t_b) else ""
+    level = half_up(b["level"], 0, 100)
     lines = [
-        "\\begin{table}[htbp]",
+        "\\begin{table}[!htb]",
         "\\centering",
-        "\\caption{Half-power point $\\bar c_{1/2}(m,T)$ of the Gaussian power"
-        " envelope",
-        "for Model~LB, averaged over the break configurations of each $(m,T)$ cell.",
-        "Exact computation; the entries carry no simulation error. Within a cell the",
-        f"break placement moves $\\bar c_{{1/2}}$ by between ${r_lo}$ and ${r_hi}$."
-        " The test",
-        "fixes $\\bar c=-7$.}",
+        "\\caption{The Gaussian power envelope for Model~LB, computed exactly "
+        "($\\sigma^2$ known,",
+        "$u_0=0$). Panel~A: tangency point $\\bar c_{1/2}(m,T)$, mean over the break",
+        "configurations of each $(m,T)$ cell. Panel~B: at "
+        f"$\\bar c=c={integer(b['cbar'])}$, size of the",
+        f"limiting ${level}\\%$ critical value $b_\\infty$ and power of the exact "
+        f"${level}\\%$ test.}}",
         "\\label{tab:cbar}",
+        "\\small",
         "\\begin{tabular}{l" + "r" * nt + "}",
         "\\toprule",
-        f"& \\multicolumn{{{nt}}}{{c}}{{Sample size $T$}}\\\\",
-        f"\\cmidrule(lr){{2-{nt + 1}}}",
-        "$m$ & " + " & ".join(str(t) for t in ts) + " \\\\",
+        f"\\multicolumn{{{nt + 1}}}{{l}}{{\\emph{{Panel A: tangency point "
+        "$\\bar c_{1/2}(m,T)$}}\\\\",
+        "\\midrule",
+        "$m$ & " + " & ".join((f"$T={t}$" if i == 0 else f"${t}$")
+                              for i, t in enumerate(ts)) + " \\\\",
         "\\midrule",
     ]
     for m in ms:
@@ -242,10 +368,21 @@ def table1_tex(rows):
     lines += [
         "\\bottomrule",
         "\\end{tabular}",
+        "",
+        "\\medskip",
+        *panel_b_lines(b),
         "\\par\\medskip",
-        f"\\footnotesize The grid starts at $T={first}$ for"
-        f" $m={ms[0]},\\ldots,{ms[-1]}$, a",
-        "design choice.",
+        "\\begin{minipage}{0.94\\linewidth}\\footnotesize",
+        "Panel~A: the entries carry no simulation error; within a cell, the break "
+        "placement moves",
+        f"$\\bar c_{{1/2}}$ by between ${r_lo}$ and ${r_hi}$. Panel~B: $b_\\infty$ is "
+        "the limiting critical",
+        "value of $L_T-\\bar c$; ranges over the constant-only design and the "
+        f"{count_text(n_breaks)} break",
+        f"configurations{of_grid} at $T={t_b}$ with $m$ breaks, at their break "
+        "fractions at each",
+        f"$T$; the limit values are ${level}\\%$ and ${half_up(b['pi_inf'], 3)}$.",
+        "\\end{minipage}",
         "\\end{table}",
         "",
     ]
@@ -342,7 +479,15 @@ def main(argv=None):
                   m_min_T={str(k): v for k, v in kn.DEFAULTS["m_min_T"].items()}),
         n_configurations=len(rows),
         table=dict(cell_statistic="mean over the configurations of each (m, T) cell",
-                   rounding="two decimals, half up (away from zero)"),
+                   rounding="two decimals, half up (away from zero)",
+                   panel_b=("Table 1, Panel B, rendered from the files of mlb/"
+                            "limit_cv_size.py: per (m, T) the range over the designs of "
+                            "the size of b_inf (percent, one decimal) and of the power "
+                            "of the exact test (three decimals), half up"),
+                   panel_b_inputs_sha256_lf={
+                       k: _sha_lf(paths.resolve(k))
+                       for k in ("limit_cv_designs", "limit_cv_summary",
+                                 "limit_envelope")}),
         root=dict(bracket=list(_ROOT_DEFAULTS["bracket"].default),
                   xtol=_ROOT_DEFAULTS["xtol"].default, target_power=EX.TARGET_POWER,
                   null_quantile_xtol=_QUANTILE_DEFAULTS["xtol"].default),

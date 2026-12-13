@@ -1,0 +1,8 @@
+{
+ "fingerprint": "7ae7513b41deb2a0",
+ "items": 14,
+ "chunks_read_from_checkpoints": 0,
+ "reproduction": "not applicable (R // QUICK_SCALE: the check needs the full R)",
+ "scale": 100,
+ "wall_seconds": 4.027505874633789
+}

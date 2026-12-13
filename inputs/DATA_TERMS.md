@@ -64,7 +64,8 @@ not under the license of the code. Please cite:
 
 The OECD members by 31 December 1973 and the date the Convention on the
 Organisation for Economic Co-operation and Development entered into force for each
-(admission condition C0), compiled from the OECD's list of members
+(admission condition C1 of Section S4.1 of the supplement, the label of
+`mlb/admissible_universe.py` and its output files), compiled from the OECD's list of members
 (https://www.oecd.org/en/about/legal.html) and the record of the Convention in the
 United Nations Treaty Collection (UNTS vol. 888, p. 179, registration no. 12736);
 each row gives its sources.

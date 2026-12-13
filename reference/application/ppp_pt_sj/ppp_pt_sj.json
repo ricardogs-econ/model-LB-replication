@@ -1,0 +1,12 @@
+{
+ "fingerprint": "7ae7513b41deb2a0",
+ "items": 14,
+ "chunks_read_from_checkpoints": 0,
+ "reproduction": {
+  "fields_compared": 245,
+  "differences": 0,
+  "list": [],
+  "sj_null": "dabd08edf9c3f5778a707be4add135daa2019f3a8a309112199643f0c31d2e0d"
+ },
+ "wall_seconds": 57.80842113494873
+}

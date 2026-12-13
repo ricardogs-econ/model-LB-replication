@@ -1,5 +1,7 @@
 """The sensitivity design SJ of the PPP application: the principal design E plus the
-systemic banking crises of the issuers (inputs/sj_dates.csv, sj_events.py).
+systemic banking crises of the issuers (inputs/sj_dates.csv, sj_events.py). SJ is the
+code's label of the design the paper calls S-JST (Section 6.4 of the article, Section S4.4
+and Table S3 of the supplement).
 
 SJ is read beside E, never in place of it: the outputs of
 the principal run are not touched, the objects of SJ are written to sj_*.csv, and what
@@ -10,23 +12,26 @@ currency, configuration, order) already belongs to the principal run.
 
 Stages (each reads the principal run's outputs from --out-dir):
 
-    design    the exact cbar_half of every SJ configuration (sj_cbar_half_configs.csv)
+    design    the exact cbar_half of every SJ configuration (sj_cbar_half_configs.csv,
+              with sj_cbar_half_configs.manifest.json)
     data      the data side of the nine SJ cells (sj_statistics.csv), with the
               q -> -q check
     null      columns (II) and (III) and the size of (I) for the SJ cells that are not
-              E's (sj_null.csv); the draws are the items of the registry's SJ block
-    hl        the grid-t half-lives, LB and MP, recursive and wild, at each cell's own
+              E's (sj_null.csv, and the q -> -q check of the draws in
+              sj_null_checks.json); the draws are the seed-list items of
+              app_seeds.SJ_CELLS
+    hl        the grid-t half-lives, LB and CM, recursive and wild, at each cell's own
               order p_hat (sj_hl_cells.csv, sj_hl_nodes.csv, sj_hl_checks.json,
               sj_hl_run.json)
     sets      E beside SJ, two rows per currency (sj_sets.csv)
-    readings  the readings by universe (sj_readings.csv): the number of rejections,
+    readings  the results by universe (sj_readings.csv): the number of rejections,
               the currencies rejecting with (I) and (II), Holm and Bonferroni
 
     python mlb/ppp_sj.py --stage design --out-dir DIR
     python mlb/ppp_sj.py --stage null --out-dir DIR --work WORKDIR \\
         --jobs 10
 
-A stage writes its outputs only after its checks and the ledger check have passed.
+A stage writes its outputs only after its checks and the seed-list check have passed.
 
 RULES: those of ppp_application.py and ppp_half_lives.py, whose functions this module
 calls, with one difference in the half-life stage.
@@ -42,9 +47,8 @@ calls, with one difference in the half-life stage.
     run does not repeat it.
   * A half-life cell without result keeps its status and blank fields in sj_sets.csv;
     every count of sj_readings.csv states the number of currencies it rests on.
-  * C4 and C6 are descriptive on the SJ dates: kappa2 against the asymptotic
-    thresholds and the Wald statistic with its chi-square p-value; no critical value is
-    simulated for the SJ designs and no verdict of the universe rests on them.
+  * The universes N8 and N9 are those of E (ppp_application.universes); no admission
+    statistic is computed on the SJ dates.
 """
 
 from __future__ import annotations
@@ -94,7 +98,7 @@ SJ_TAG = "SJ"
 def designs():
     """({currency: break positions}, {currency: taus}) of SJ, from inputs/sj_dates.csv.
 
-    The cells that are not E's, in currency order, must be the registry's SJ_CELLS."""
+    The cells that are not E's, in currency order, must be app_seeds.SJ_CELLS."""
     by = SJE.load()
     if sorted(by) != sorted(A.CANDIDATES):
         raise SystemExit(f"sj_dates.csv: currencies {sorted(by)}")
@@ -378,14 +382,14 @@ def run_cell_sj(q, scheme, model, c, bp, p, B, store=None, fp=""):
 
 def sj_cells(D):
     """[(key, shared)] of the SJ half-life cells, key = (scheme, model, currency,
-    break positions or (), order); LB at the SJ design and MP, both at the SJ cell's
+    break positions or (), order); LB at the SJ design and CM, both at the SJ cell's
     p_hat. A cell is shared when the principal run has the same key."""
     principal = {k[:5] for k in HL.cell_list(D)}
     out = []
     for scheme in A.SCHEMES:
         for c in A.CANDIDATES:
             p = D.sj_cell(c)["p"]
-            for model, bp in (("LB", D.sj_bp[c]), ("MP", ())):
+            for model, bp in (("LB", D.sj_bp[c]), ("CM", ())):
                 key = (scheme, model, c, bp, p)
                 out.append((key, key in principal))
     return out
@@ -489,7 +493,7 @@ def stage_hl(D, store, out_dir, B, jobs, fp):
         for r in rows
         if r["status"] != "ok"
     ]
-    store.ledger.extend(
+    store.consumed.extend(
         (r["item"], store.stage, "grid") for r in rows if not r["same_cell_as_E"]
     )
     P.write_csv(os.path.join(out_dir, "sj_hl_cells.csv"), SJ_HL_COLS, rows)
@@ -532,16 +536,16 @@ def sets_rows(D, e_rows, null, hl):
             row[k] = n.get(k, "")
         cell = {
             "LB": hl.get(("rec", "LB", c, cfg, str(x["p"]))),
-            "MP": hl.get(("rec", "MP", c, "", str(x["p"]))),
+            "CM": hl.get(("rec", "CM", c, "", str(x["p"]))),
         }
         good = {t: r is not None and r["status"] == "ok" for t, r in cell.items()}
         for tag, r in cell.items():
             for k in P.HL_FIELDS:
                 row[f"{tag}_{k}"] = r[k] if good[tag] else ""
             row[f"{tag}_status"] = r["status"] if r is not None else "missing"
-        if good["LB"] and good["MP"]:
+        if good["LB"] and good["CM"]:
             row["collapse"] = int(
-                int(cell["MP"]["k_hi"]) >= 200 and int(cell["LB"]["k_hi"]) <= 199
+                int(cell["CM"]["k_hi"]) >= 200 and int(cell["LB"]["k_hi"]) <= 199
             )
         if good["LB"]:
             row["LB_meets_3_5"] = int(
@@ -566,7 +570,7 @@ def stage_sets(D, out_dir):
         (r["scheme"], r["model"], r["currency"], r["cfg"], r["p"]): r
         for r in P.read_csv(os.path.join(out_dir, "sj_hl_cells.csv"))
     }
-    cols = list(e_all[0].keys()) + ["LB_status", "MP_status", "same_cell_as_E"]
+    cols = list(e_all[0].keys()) + ["LB_status", "CM_status", "same_cell_as_E"]
     P.write_csv(
         os.path.join(out_dir, "sj_sets.csv"), cols, sets_rows(D, e_rows, null, hl)
     )
@@ -646,10 +650,12 @@ def main(argv=None):
     )
     ap.add_argument("--stage", required=True, choices=list(STAGES))
     ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--work", default=None, help="the item store and the ledgers")
+    ap.add_argument("--work", default=None, help="the item store and the seed lists")
     ap.add_argument("--jobs", type=int, default=1)
     a = ap.parse_args(argv)
     os.makedirs(a.out_dir, exist_ok=True)
+    # scale divides the null replications (R_NULL // scale); every run of the package
+    # uses 1
     scale, B = 1, HL.B_MAIN
     assert P.R_NULL % scale == 0 and (P.R_NULL // scale) % 20 == 0
     t0 = time.time()
@@ -677,10 +683,10 @@ def main(argv=None):
         stage_sets(D, a.out_dir)
     elif a.stage == "readings":
         stage_readings(D, a.out_dir)
-    n = P.check_ledgers(a.work, store)
+    n = P.check_consumers(a.work, store)
     P.finalize()
     print(
-        f"stage sj {a.stage}: {time.time() - t0:.1f}s; {n} consumers in the ledgers",
+        f"stage sj {a.stage}: {time.time() - t0:.1f}s; {n} consumers in the seed lists",
         flush=True,
     )
     return 0

@@ -5,10 +5,10 @@ directory that holds both `inputs/` and `mlb/`, so it does not depend on where a
 script is invoked from. INPUTS, REFERENCE and OUTPUT are the folders inputs/ (the
 data), reference/ (the results the paper prints, as shipped) and output/ (everything
 a run writes) under it. reference_dir(section) is the folder of reference/ that holds
-the results a module writes under output/<section>/. out_dir(section) is the folder of
+the shipped results of a key of _REFERENCE_DIRS below. out_dir(section) is the folder of
 a regenerated output (under output/, never under reference/ or inputs/).
-resolve(name) gives the path of one of the files that several modules read (the keys
-of _FILES below); the other modules build their paths from these folders.
+resolve(name) gives the path of one of the shared files or folders (the keys of _FILES
+below); the other modules build their paths from these folders.
 """
 import os
 from pathlib import Path
@@ -28,7 +28,11 @@ INPUTS = REPO_ROOT / "inputs"
 REFERENCE = REPO_ROOT / "reference"
 OUTPUT = REPO_ROOT / "output"
 
-# the folder of reference/ for each folder of output/ that the modules write
+# the folder of reference/ for each key that the modules pass to reference_dir(); a key is
+# mostly the module's folder of output/ (SECTION), but mlb/ar1_recalibration.py and
+# mlb/ar1_size_power.py look up "calibration_robustness" and write under output/robustness/,
+# and mlb/size_figure.py looks up "figures" and writes under output/critical_values/. The
+# keys are folder labels only; they do not name parts of the article or the supplement.
 _REFERENCE_DIRS = {
     "supplement_appendix": "theory",
     "critical_values": "calibration",
@@ -37,7 +41,7 @@ _REFERENCE_DIRS = {
     "figures": "figures",
 }
 
-# The files read through resolve().
+# The files and folders read through resolve().
 _FILES = {
     "regime_events": INPUTS / "regime_events.csv",
     "candidates": INPUTS / "ppp_sweep" / "candidates.csv",
@@ -50,12 +54,17 @@ _FILES = {
     "application": REFERENCE / "application" / "main",
     "crisis_design": REFERENCE / "application" / "crisis_design",
     "tables": REFERENCE / "application" / "tables",
+    "ppp_pt_sets": REFERENCE / "application" / "ppp_pt" / "ppp_pt_sets.csv",
+    "ppp_pt_sj": REFERENCE / "application" / "ppp_pt_sj" / "ppp_pt_sj.csv",
+    "limit_cv_designs": REFERENCE / "theory" / "limit_cv_size" / "limit_cv_designs.csv",
+    "limit_cv_summary": REFERENCE / "theory" / "limit_cv_size" / "limit_cv_summary.json",
+    "limit_envelope": REFERENCE / "theory" / "limit_envelope" / "limit_envelope.json",
 }
 
 
 def reference_dir(section: str) -> Path:
-    """The folder of reference/ that holds the results a module writes under
-    output/<section>/."""
+    """The folder of reference/ that holds the shipped results of the key `section` (see
+    _REFERENCE_DIRS)."""
     return REFERENCE / _REFERENCE_DIRS[section]
 
 

@@ -1,0 +1,14 @@
+{
+ "fingerprint": "7d04eb51c0ecda41",
+ "registry_items": 1793,
+ "positions": [
+  2619,
+  2658
+ ],
+ "first_free_position": 2659,
+ "R": 2000,
+ "cells": 40,
+ "jobs": 8,
+ "chunks_read_from_checkpoints": 0,
+ "wall_seconds": 4.743125677108765
+}

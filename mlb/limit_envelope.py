@@ -1,4 +1,4 @@
-"""The limiting power envelope (article section 2; supplement S1.2).
+"""The limiting power envelope (Section 2 of the article; note (N4) of the supplement).
 
 Exact numbers, no simulation: the characteristic function of the limit of the
 point-optimal statistic is inverted (mlb/envelope_limit.py).
@@ -89,7 +89,8 @@ def main():
     ap.add_argument(
         "--check",
         action="store_true",
-        help="compare the JSON with the reference, byte for byte",
+        help="compare the JSON with the reference (identical bytes, or every number "
+        "to 1e-9)",
     )
     a = ap.parse_args()
     base = _headline(1.0)

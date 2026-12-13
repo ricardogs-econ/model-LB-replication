@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Figure 1 (fig:size): the true size of the nominal-5% MZ_t test at cbar = -7
-with the asymptotic critical value -1.98, against T, for m = 0, 1, 2 breaks:
-Figure_1.pdf, the size against T = 50, 60, 80, 100, 150, 200 for m = 0, 1, 2
-(18 cells), and its data file, with the finite-sample 5% quantile of MZ_t of each
-cell.
+"""The true size of the nominal-5% MZ_t test at cbar = -7 with the asymptotic
+critical value -1.98, against T = 50, 60, 80, 100, 150, 200, for m = 0, 1, 2 breaks
+(18 cells): size_figure.pdf and its data file, with the finite-sample 5% quantile of
+MZ_t of each cell. The article and the supplement print no such figure. The 18 cells
+at N = 200,000 are the first 200,000 draws of each cell of the oracle comparison of
+Section 4.2 of the article (mlb/oracle_size.py, which uses this module's seeds and
+checks its rejection counts against size_figure_data.csv).
 
 Design: Model LB under the unit-root null (c = 0) with u_0 = 0 and i.i.d.
 N(0, 1) innovations; breaks at lambda_j = j/(m+1), tau_j = floor(lambda_j T);
@@ -14,29 +16,29 @@ replication r of a cell from numpy's default_rng(seed0 + r).
 
 Seeds: the cells are in run order, m-major and T-minor; cell (m, T) has the seed
 index k = 12 + 9 m + i, i the position of T in the T grid, and seed0 = seed +
-k * 10**6: the indices 12-17 (m = 0), 21-26 (m = 1) and 30-35 (m = 2) of the draws
-of the printed figure; no other index is used. The 18 seed intervals [seed0,
+k * 10**6, so k takes the values 12-17 (m = 0), 21-26 (m = 1) and 30-35 (m = 2).
+The 18 seed intervals [seed0,
 seed0 + nrep) are pairwise disjoint, and none contains the seed of the script's only
 other stream, the kernel's warm-up (warm_up_numba draws once from default_rng(0));
 cell_seeds() asserts both, so no
 replication is shared. The first n replications of a cell do not depend on nrep.
 
 Outputs (in output/critical_values/size_figure/ unless --out-dir is given):
-  Figure_1_data.csv            one row per cell, in run order: k, m, T,
+  size_figure_data.csv            one row per cell, in run order: k, m, T,
                                n, seed0, n_reject (draws below -1.98), n_nan,
                                size_pct = n_reject / n * 100 and cv_q05 (the
                                5% quantile of the n draws), floats at full
                                precision (repr), LF line ends;
-  Figure_1_data.manifest.json  the design, the seeds, the parameters, the
+  size_figure_data.manifest.json  the design, the seeds, the parameters, the
                                command and the data file's sha256; nothing
                                time- or machine-dependent;
-  Figure_1.pdf                 drawn from the rows of the data file after it is
+  size_figure.pdf                 drawn from the rows of the data file after it is
                                written (without a creation date).
 The data file does not depend on --jobs or --out-dir. The PDF is not compared:
 its bytes depend on the matplotlib version.
 
 --check regenerates the 18 cells and compares the data file with
-reference/figures/Figure_1_data.csv (the only output with a reference file):
+reference/figures/size_figure_data.csv (the only output with a reference file):
 byte for byte (LF bytes); failing that, every count, seed and size exactly and
 cv_q05 to |a - b| <= 1e-9 (1 + |b|), because the draws come from compiled
 floating-point code whose last digits a different compiler or processor can move
@@ -44,16 +46,16 @@ floating-point code whose last digits a different compiler or processor can move
 also checks that the points drawn are the sizes of the data file. The exit code
 is non-zero on any difference.
 
---from-reference simulates nothing: it reads reference/figures/Figure_1_data.csv,
+--from-reference simulates nothing: it reads reference/figures/size_figure_data.csv,
 checks its structure (18 cells in run order, the seed rule, n,
-size_pct = n_reject / n * 100), prints the sizes, draws Figure_1.pdf from it
+size_pct = n_reject / n * 100), prints the sizes, draws size_figure.pdf from it
 and checks that the drawn points are the reference's sizes (with or without
 --check). A few seconds.
 
 Time: about 4 minutes on one core at N = 200,000 (an estimate is printed
 first); --jobs runs the cells in parallel processes without changing a byte.
 
-    python mlb/size_figure.py               # Figure 1
+    python mlb/size_figure.py               # the 18 cells and size_figure.pdf
     python mlb/size_figure.py --jobs 4 --check
     python mlb/size_figure.py --from-reference --check
     python mlb/size_figure.py --nrep 50000   # fewer draws
@@ -111,11 +113,11 @@ KMAX = 12
 TGRID = [50, 60, 80, 100, 150, 200]
 FIGURE_CELLS = [(m, T) for m in (0, 1, 2) for T in TGRID]
 # the seed index of each cell, seed0 = seed + k * SEED_STRIDE: 12-17 (m = 0), 21-26
-# (m = 1) and 30-35 (m = 2), the indices of the printed figure's draws
+# (m = 1) and 30-35 (m = 2), the indices of the figure's draws
 SEED_INDEX = {(m, T): 12 + 9 * m + i for m in (0, 1, 2) for i, T in enumerate(TGRID)}
-FIGURE = "Figure_1.pdf"
-DATA = "Figure_1_data.csv"
-MANIFEST = "Figure_1_data.manifest.json"
+FIGURE = "size_figure.pdf"
+DATA = "size_figure_data.csv"
+MANIFEST = "size_figure_data.manifest.json"
 REFERENCE_DIR = paths.reference_dir("figures")
 # the outputs compared by --check: those with a file in reference/figures/
 REFERENCE_OUTPUTS = (DATA,)
@@ -134,7 +136,8 @@ INT_COLUMNS = ("k", "m", "T", "n", "seed0", "n_reject", "n_nan")
 TOL = 1e-9
 # one-core cost of a replication, a + b T microseconds (measured), for the estimate
 COST_US = (44.0, 0.155)
-# the size ranges printed with Figure 1 (Section 4, sec:cv), as figure cells
+# three groups of cells over which the script prints the range of the sizes (the
+# texts do not print these ranges)
 PRINTED = {
     "one or two breaks, T = 50-60": [(m, T) for m in (1, 2) for T in (50, 60)],
     "no break, T = 50-60": [(0, 50), (0, 60)],
@@ -303,14 +306,13 @@ def figure_points(rows):
 
 
 def draw(rows, out_path):
-    """Draw Figure 1 from the rows of the data file; return {m: (x, y)} as read
-    back from the drawn curves."""
+    """Draw the size figure (size_figure.pdf) from the rows of the data file; return
+    {m: (x, y)} as read back from the drawn curves."""
     apply_house_rcparams()
     fig, ax = plt.subplots(figsize=(6.2, 3.8))
-    # m is ORDINAL (break count), same axis as Fig. 2's |c-bar| -- so it indexes
-    # the same sequential ORDINAL_RAMP (black -> lighter blue) rather than a
-    # qualitative palette, and the SAME m gets the SAME color in every figure
-    # that indexes by it.
+    # m (the number of breaks) is ordinal, so it indexes the sequential
+    # ORDINAL_RAMP of _figstyle.py (black to lighter blue) rather than a
+    # qualitative palette.
     drawn = {}
     for m, (xs, ys) in figure_points(rows).items():
         st = ORDINAL_RAMP[m]
@@ -384,7 +386,8 @@ def print_table(rows):
 
 
 def printed_ranges(rows):
-    """{statement: (min, max) of size_pct} over the cells of PRINTED."""
+    """{group of cells: (min, max) of size_pct} over the groups of PRINTED (ranges
+    the script prints; the texts do not)."""
     fig = {(r["m"], r["T"]): r["size_pct"] for r in rows}
     return {
         key: (min(fig[c] for c in cells), max(fig[c] for c in cells))
@@ -413,11 +416,11 @@ def manifest_bytes(nrep, seed, data_sha):
     """The manifest of the data file."""
     man = dict(
         object=OBJ,
-        figure=f"{FIGURE} (fig:size)",
+        figure=f"{FIGURE} (the size figure, not printed)",
         command=_command(nrep, seed),
         command_note="--jobs and --out-dir do not change the data file",
         what=(
-            "the Monte Carlo record of Figure 1: the size of the nominal-5% MZ_t test "
+            "the size figure (not printed): the size of the nominal-5% MZ_t test "
             "at cbar = -7 with the asymptotic critical value -1.98 under the "
             "unit-root null"
         ),
@@ -508,7 +511,7 @@ def _write(path, data):
 
 
 def _report_printed(rows):
-    print("sizes printed with Figure 1 (min to max of size_pct):")
+    print("sizes over three groups of cells (min to max of size_pct):")
     for key, (lo, hi) in printed_ranges(rows).items():
         print(f"  {key}: {lo!r} to {hi!r} %")
 
@@ -547,8 +550,8 @@ def main(argv=None):
         "--seed",
         type=int,
         default=SEED,
-        help=f"RNG seed (default {SEED}, the seed of the printed figure; changing "
-        "it changes the printed numbers)",
+        help=f"RNG seed (default {SEED}, the seed of the reference data file and of "
+        "the draws of mlb/oracle_size.py; --check and --from-reference require it)",
     )
     ap.add_argument(
         "--out-dir",

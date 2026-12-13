@@ -1,0 +1,17 @@
+design,statistic,currency,N,p_II,p_II_holm,reject_holm_5
+O,mzt,AUD,8,0.155,0.9299999999999999,0
+O,mzt,CAD,8,0.069,0.48300000000000004,0
+O,mzt,DKK,8,0.051,0.408,0
+O,mzt,GBP,8,0.2335,1.0,0
+O,mzt,JPY,8,0.3965,1.0,0
+O,mzt,NOK,8,0.479,1.0,0
+O,mzt,NZD,8,0.523,1.0,0
+O,mzt,SEK,8,0.658,1.0,0
+O,pt,AUD,8,0.1755,1.0,0
+O,pt,CAD,8,0.118,0.826,0
+O,pt,DKK,8,0.0385,0.308,0
+O,pt,GBP,8,0.2075,1.0,0
+O,pt,JPY,8,0.294,1.0,0
+O,pt,NOK,8,0.2485,1.0,0
+O,pt,NZD,8,0.595,1.0,0
+O,pt,SEK,8,0.4785,1.0,0

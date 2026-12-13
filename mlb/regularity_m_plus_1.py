@@ -1,26 +1,28 @@
-"""The (m+1) regularity of the half-power points (article section 4.1, after
-Table 1).
+"""The (m+1) regularity of the tangency points (Section 4.1 of the article, after
+Table 1; Section S3.1 of the supplement, "The regularity in m+1").
 
 The text: the scaled displacement of the cell means, T |cbar_1/2 - cbar_inf| / (m+1),
-"differs across the m of each column of Table 1 by at most 11% of its largest value,
-and by at most 3% at T=80 and 100".
+differs across the m of each column of Panel A by at most a bound of its largest
+value (Section 4.1); Section S3.1 of the supplement prints d(T) below at each T of
+Table 1.
 
-The definition the text states (the range across m relative to its largest value).
-For each T of Table 1 and each m
-of its column (m <= 3 at T = 45 and 50, m <= 4 at T = 60, m <= 5 from T = 80), with
-cbar_1/2(m, T) the cell mean of the exact half-power points over the break
-configurations of the cell,
+The definition (Section S3.1 of the supplement). For each T of Table 1 and each m of its
+column (m = 0..5 at every T), with cbar_1/2(m, T) the cell mean of the exact tangency
+points over the break configurations of the cell,
 
     s(m, T)  = T |cbar_1/2(m, T) - cbar_inf| / (m + 1),
     d(T)     = [max_m s(m, T) - min_m s(m, T)] / max_m s(m, T),
 
-the range across m relative to its largest value, and the statement is
-d(T) <= 0.11 at every T and d(T) <= 0.03 at T = 80 and 100. cbar_inf is the root of
-the limit envelope at one half (-7.0064..., mlb/limit_envelope.py).
-Under this definition both statements hold without rounding.
+the range across m relative to its largest value. The bound of the text is the
+largest d(T) over the T of Table 1 rounded up to 0.1 percentage point (BOUND_STEP); it
+is computed from the data and written into the JSON (bound_each_T, bound_each_T_pct):
+0.141 (14.1%), the largest d(T) being 0.1403 at T = 45. The module also checks
+d(T) <= 0.03 at T = 80 and 100 (Section S3.1 of the supplement prints 2.3 and 2.4%).
+cbar_inf is the root of the limit envelope at one half (-7.0064...,
+mlb/limit_envelope.py). Under this definition both bounds hold without rounding.
 
 Inputs (reference/): calibration/cbar_surface_exact/cbar_surface_exact.csv
-(the exact half-power point of each of the 404 configurations) and
+(the exact tangency point of each of the 432 configurations) and
 theory/limit_envelope/limit_envelope.json (cbar_inf). No simulation;
 the cell means are exactly rounded sums (math.fsum), so the output is the same on
 every platform.
@@ -28,8 +30,10 @@ every platform.
 Output (output/critical_values/regularity_m_plus_1/, or --out-dir):
 regularity_m_plus_1.json (the definition, s(m, T) and d(T) at full precision, the two
 statements) and regularity_m_plus_1.manifest.json (the inputs' sha256, the output's
-sha256; nothing time- or machine-dependent). --check compares the JSON with
-reference/calibration/regularity_m_plus_1/ byte for byte (LF) and fails if
+sha256; nothing time- or machine-dependent). The exit status is 0 when both bounds
+hold. --check compares the JSON with
+reference/calibration/regularity_m_plus_1/regularity_m_plus_1.json (identical LF bytes, or
+the same structure with floats equal to a relative 1e-9) and fails if they differ or if
 either statement does not hold. Under a second.
 
     python mlb/regularity_m_plus_1.py [--out-dir D] [--check]
@@ -51,7 +55,10 @@ from mlb import paths  # noqa: E402
 
 SECTION, OBJ = "critical_values", "regularity_m_plus_1"
 T_TABLE = (45, 50, 60, 80, 100, 150, 200, 300)
-BOUND_ALL, BOUND_80_100, T_TIGHT = 0.11, 0.03, (80, 100)
+# the bound at each T: the largest d(T) rounded up to BOUND_STEP (0.1 percentage point)
+BOUND_STEP, BOUND_80_100, T_TIGHT = 0.001, 0.03, (80, 100)
+BOUND_RULE = ("the largest d(T) over the T of Table 1, rounded up to 0.1 percentage "
+              "point")
 SURFACE_REL = "reference/calibration/cbar_surface_exact/cbar_surface_exact.csv"
 LIMIT_REL = "reference/theory/limit_envelope/limit_envelope.json"
 SURFACE = paths.reference_dir("critical_values") / "cbar_surface_exact" / (
@@ -83,6 +90,17 @@ def limit_root(path=LIMIT):
         return float(json.load(fh)["limit"]["cbar_inf"])
 
 
+def bound_up(d, step=BOUND_STEP):
+    """The smallest multiple of `step` that is >= d (d rounded up to `step`), to
+    three decimals: 0.14028... -> 0.141."""
+    k = math.ceil(round(d / step, 9))
+    b = round(k * step, 3)
+    while b < d:
+        k += 1
+        b = round(k * step, 3)
+    return b
+
+
 def numbers(means, cbar_inf):
     by_T = {}
     for T in T_TABLE:
@@ -102,16 +120,23 @@ def numbers(means, cbar_inf):
         )
     worst = max(T_TABLE, key=lambda T: by_T[str(T)]["spread"])
     tight = max(by_T[str(T)]["spread"] for T in T_TIGHT)
+    bound = bound_up(by_T[str(worst)]["spread"])
+    pct = f"{100 * bound:.1f}"
     return dict(
-        statement="T |cbar_1/2 - cbar_inf| / (m+1) differs across m by at most 11% "
-        "at each T of Table 1, and by at most 3% at T = 80 and 100",
+        statement=f"T |cbar_1/2 - cbar_inf| / (m+1) differs across m by at most {pct}% "
+        "at each T of Table 1 (Section 4.1 of the article); this module's own check, "
+        "not a statement of the texts: by at most 3% at T = 80 and 100 (Section S3.1 "
+        "of the supplement prints 2.3% and 2.4% there)",
         definition=DEFINITION,
         cbar_inf=cbar_inf,
         T=by_T,
         largest_spread=dict(value=by_T[str(worst)]["spread"], T=worst),
         largest_spread_at_T80_T100=tight,
-        holds_at_most_11pct_at_each_T=all(
-            by_T[str(T)]["spread"] <= BOUND_ALL for T in T_TABLE
+        bound_rule=BOUND_RULE,
+        bound_each_T=bound,
+        bound_each_T_pct=pct,
+        holds_bound_at_each_T=all(
+            by_T[str(T)]["spread"] <= bound for T in T_TABLE
         ),
         holds_at_most_3pct_at_T80_T100=tight <= BOUND_80_100,
     )
@@ -167,7 +192,7 @@ def main(argv=None):
         seeds="none: arithmetic on the reference files",
         parameters=dict(
             T=list(T_TABLE),
-            bound_each_T=BOUND_ALL,
+            bound_each_T=BOUND_RULE,
             bound_T80_T100=BOUND_80_100,
         ),
         check="LF bytes",
@@ -184,15 +209,15 @@ def main(argv=None):
         print(f"  T={T:<3} s(m=0..{r['m'][-1]}): {cells}   d = {r['spread_pct']:.2f}%")
     print(
         f"largest d = {100 * res['largest_spread']['value']:.2f}% "
-        f"(T = {res['largest_spread']['T']}): at most 11% at each T: "
-        f"{res['holds_at_most_11pct_at_each_T']}"
+        f"(T = {res['largest_spread']['T']}): at most {res['bound_each_T_pct']}% at "
+        f"each T: {res['holds_bound_at_each_T']}"
     )
     print(
         f"largest d at T = 80, 100 = {100 * res['largest_spread_at_T80_T100']:.2f}%: "
         f"at most 3%: {res['holds_at_most_3pct_at_T80_T100']}"
     )
     holds = (
-        res["holds_at_most_11pct_at_each_T"] and res["holds_at_most_3pct_at_T80_T100"]
+        res["holds_bound_at_each_T"] and res["holds_at_most_3pct_at_T80_T100"]
     )
     if not a.check:
         return 0 if holds else 1

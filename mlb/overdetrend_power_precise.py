@@ -1,5 +1,7 @@
-"""The power of the over-detrending shortcuts at high precision: the data of Figure 2
-and of the power losses printed in Section 4.4.
+"""The power of the over-detrending shortcuts at high precision: the power losses of
+MZ_t printed in Section 4.3 of the article and in Section S3.4 of the supplement
+("Trend-calibrated values"), and the rejection rates at 14 further values of c
+(c = 0 and 13 alternatives), which the texts do not print.
 
 The defaults are the run that produced reference/calibration/overdetrend_power.json
 (--seed 520260724 --n-null 320000000 --n-printed 80000000 --n-figure 2000000):
@@ -30,7 +32,7 @@ so the null run is the largest:
 
     null            320,000,000     the finite-sample 5% critical values
     c = -10          80,000,000     the printed alternative
-    14 figure points  2,000,000     each, the curve of Figure 2
+    14 other values   2,000,000     each, the other values of c in C_GRID (not printed)
 
 On this run, at c = -10, se(power) is 0.0071 to 0.0089 pp (its binomial part 0.0052
 to 0.0056 pp) and se(loss) is 0.0100 pp for both losses, of which the critical
@@ -53,8 +55,9 @@ THE DESIGN
     default_rng(seed0 + r) independently of cbar; `--verify` asserts
     bit-identity. The shared draws make the paired standard error of the losses
     computable.
-  * the printed alternative and the figure grid are one run, so the printed losses
-    and the plotted curve describe the same draws.
+  * the printed alternative and the other values of c are computed in one run,
+    against the same critical values of the null run; each value of c has its own
+    seed stream.
   * workers return COUNTS, never samples (the null sample of this run, 320,000,000
     draws of three statistics, would take about 7.7 GB); the critical values are
     recovered from a fine histogram over a window around the quantile (bin width
@@ -99,7 +102,7 @@ KMAX = 12  # the lag bound mstats_nb takes; the const arm (code 0) does not read
 ALPHA = 0.05
 C_PRINTED = -10.0
 
-# the alternatives of Figure 2: c = -2.5 k (k = 0..10) and -7, -13.5, -17, -21.7
+# the values of c: c = -2.5 k (k = 0..10) and -7, -13.5, -17, -21.7
 C_GRID = [-0.0, -2.5, -5.0, -7.0, -7.5, -10.0, -12.5, -13.5, -15.0, -17.0, -17.5, -20.0,
           -21.7, -22.5, -25.0]
 
@@ -215,7 +218,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--n-null", type=int, default=N_NULL)
     ap.add_argument("--n-printed", type=int, default=N_PRINTED)
-    ap.add_argument("--n-figure", type=int, default=N_FIGURE)
+    ap.add_argument("--n-figure", type=int, default=N_FIGURE,
+                    help="replications of each value of c in C_GRID other than -10")
     from mlb import paths as _paths
     ap.add_argument("--out", default=str(_paths.out_dir("critical_values")
                                          / "overdetrend_power.json"))
@@ -249,7 +253,7 @@ def main():
     t0 = time.time()
     total = a.n_null + a.n_printed + a.n_figure * (len(C_GRID) - 1)
     print(f"overdetrend power  null={a.n_null:,}  c=-10 {a.n_printed:,}  "
-          f"figure {a.n_figure:,} x {len(C_GRID)-1}  total {total:,} reps  "
+          f"other c {a.n_figure:,} x {len(C_GRID)-1}  total {total:,} reps  "
           f"jobs={a.jobs}", flush=True)
 
     # --- the seed streams must be provably disjoint -----------------------

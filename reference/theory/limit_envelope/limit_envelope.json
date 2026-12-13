@@ -204,7 +204,7 @@
    "gl_nodes": 16
   },
   "envelope_exact": {
-   "break_convention": "tau_j = clamp(floor(lambda_j*T), 1, T-1); DU_j[t] = 1{t_1based > tau_j}",
+   "break_convention": "tau_j = clamp(floor(round(lambda_j*T, 3)), 1, T-1); DU_j[t] = 1{t_1based > tau_j}",
    "u0": "u_0 = 0 (u_1 = eps_1)",
    "alpha": 0.05,
    "target_power": 0.5,

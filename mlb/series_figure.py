@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Figure 3 (fig:series): the nine real exchange rates of the application with the
-break dates of the registered design E and the regime means; and the facts of
-Section 6.1 that the figure shows. No simulation.
+"""Figure 2 of the article: the nine real exchange rates of the application
+with the break dates of design E, the main design, and the regime means; and the facts
+of Section 6.1 that the figure shows. No simulation.
 
 Data: q of inputs/ppp_panel.csv, 1973-2024 (T = 52), for the nine candidates in the
 order AUD, CAD, DKK, GBP, JPY, NOK, NZD, SEK, CHF. Break dates: the dates tau of
 design E, generated from inputs/regime_events.csv by mlb/regime_events.py (the dates
-of Table 3); the first regime runs from 1973 to tau_1 - 1, the next from tau_1, and
+of Table 4); the first regime runs from 1973 to tau_1 - 1, the next from tau_1, and
 so on. The eight admitted currencies are those of the admission screen
 (inputs/ppp_sweep/sweep_gates.csv, through mlb/ppp_application.universes); the
-Swiss franc, not admitted, carries a dagger.
+Swiss franc, not admitted, carries the note mark a. The panels are labelled (A) to (I).
 
 Each panel: q minus its sample mean (black); a dashed vertical line half a year
 before each break date; a horizontal segment at the mean of each regime.
@@ -22,18 +22,21 @@ The facts (Section 6.1; series_summary.json):
              sqrt(T - 1) (a drift in conventional standard errors);
 and, over the eight admitted currencies, the smallest and largest shift and
 sd_regime, the number of breaks and the number whose shift is smaller than
-sd_regime; over the nine, the largest |z_drift|; and the exact half-power point of
-the constant alone at T = 52 (Section 6.2: envelope_exact.half_power_point(52, ()),
+sd_regime; over the nine, the largest |z_drift|; and the exact tangency point of
+the constant alone at T = 52 (Section 6.2, and Section S4.4 of the supplement:
+envelope_exact.tangency_point(52, ()),
 the bracket (-25, -1) and xtol = 1e-9 of the application's designs).
 
 Outputs (in output/figures/series_figure/ unless --out-dir is given):
-  Figure_3_data.csv    one row per currency and year: currency, year, q,
+  Figure_2_data.csv    one row per currency and year: currency, year, q,
                        q_demeaned, regime (0, 1, ...), regime_mean_demeaned
                        (floats at full precision, repr);
   series_summary.json  the facts above, per currency and over the sets;
-  Figure_3.pdf         drawn from the data file (without a creation date).
+  Figure_2.pdf, Figure_2.eps  drawn from the data file (the PDF without a creation
+                       date, the EPS with the date fixed at the epoch), at the size
+                       the article prints it (0.92 of the 6.27 in text width).
 The step figure_series of replicate_sec_6.py compares the first two with
-reference/figures/Figure_3_data.csv and reference/application/main/
+reference/figures/Figure_2_data.csv and reference/application/main/
 series_summary.json.
 
     python mlb/series_figure.py [--out-dir DIR]
@@ -60,7 +63,8 @@ from mlb import envelope_exact as EE  # noqa: E402
 from mlb import paths  # noqa: E402
 from mlb import ppp_application as P  # noqa: E402
 from mlb import regime_events as RE  # noqa: E402
-from mlb._figstyle import BLACK, ORDINAL_RAMP, apply_house_rcparams  # noqa: E402
+from mlb._figstyle import (BLACK, ORDINAL_RAMP, apply_house_rcparams,  # noqa: E402
+                          printed_indices, save_print)
 
 ORDER = ("AUD", "CAD", "DKK", "GBP", "JPY", "NOK", "NZD", "SEK", "CHF")
 NAMES = {"AUD": "Australian dollar", "CAD": "Canadian dollar", "DKK": "Danish krone",
@@ -69,9 +73,13 @@ NAMES = {"AUD": "Australian dollar", "CAD": "Canadian dollar", "DKK": "Danish kr
 PANEL = paths.INPUTS / "ppp_panel.csv"
 DESIGN = "E"
 T_CONST = 52
-DATA = "Figure_3_data.csv"
+DATA = "Figure_2_data.csv"
 SUMMARY = "series_summary.json"
-PDF = "Figure_3.pdf"
+PDF = "Figure_2.pdf"
+# drawn at its printed size: 0.92 of the text width (6.27 in), the aspect 7.2 : 3.9
+PRINT_FRACTION = 0.92
+FIGSIZE = (PRINT_FRACTION * 6.27, PRINT_FRACTION * 6.27 * 3.9 / 7.2)
+PANELS = "ABCDEFGHI"  # the panels, labelled (A) to (I) row by row
 COLS = ("currency", "year", "q", "q_demeaned", "regime", "regime_mean_demeaned")
 
 
@@ -123,7 +131,7 @@ def compute():
     below = sum(1 for c in ORDER if per[c]["admitted"]
                 for x in per[c]["shifts"] if x < per[c]["sd_regime"])
     zmax = max(((abs(per[c]["z_drift"]), c) for c in ORDER))
-    cbar, b_t = EE.half_power_point(T_CONST, (), xtol=1e-9)
+    cbar, b_t = EE.tangency_point(T_CONST, (), xtol=1e-9)
     summary = {
         "design": DESIGN,
         "currencies": {c: {
@@ -164,7 +172,7 @@ def data_text(per):
 
 
 def draw(path, data_path):
-    """Figure 3 from the data file."""
+    """Figure 2 of the article (Figure_2.pdf) from the data file."""
     rows = {}
     with open(data_path, encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
@@ -175,33 +183,36 @@ def draw(path, data_path):
         summary_taus[c] = [int(rs[i]["year"]) for i in range(1, len(rs))
                            if reg[i] != reg[i - 1]]
     n8, _ = P.universes(False)
-    apply_house_rcparams()
-    fig, axes = plt.subplots(3, 3, figsize=(7.2, 6.0), sharex=True)
-    for ax, c in zip(axes.ravel(), ORDER):
-        rs = rows[c]
-        yrs = np.array([int(r["year"]) for r in rs])
-        y = np.array([float(r["q_demeaned"]) for r in rs])
-        reg = np.array([int(r["regime"]) for r in rs])
-        ax.plot(yrs, y, color=BLACK, lw=1.0)
-        for i in sorted(set(reg)):
-            sel = reg == i
-            level = float(rs[int(np.argmax(sel))]["regime_mean_demeaned"])
-            ax.plot([yrs[sel][0], yrs[sel][-1]], [level, level],
-                    color=ORDINAL_RAMP[2]["color"], lw=1.6, solid_capstyle="butt")
-        for tau in summary_taus[c]:
-            ax.axvline(tau - 0.5, color=ORDINAL_RAMP[3]["color"], lw=0.8, ls="--")
-        name = NAMES[c] + ("" if c in n8 else r"$^{\dagger}$")
-        ax.set_title(f"{name}: {', '.join(map(str, summary_taus[c]))}", fontsize=8)
-        ax.set_xlim(1972, 2025)
-        ax.set_xticks([1980, 2000, 2020])
-        ax.tick_params(labelsize=7.5, length=2.5)
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-    for ax in axes[:, 0]:
-        ax.set_ylabel("$q_{it}$, demeaned", fontsize=8)
-    fig.tight_layout(h_pad=0.9, w_pad=0.7)
-    fig.savefig(path, metadata={"CreationDate": None})
-    plt.close(fig)
+    # the superscript a and the subscript of q_it are drawn at 7 pt (their line is 7.5 pt)
+    with printed_indices(7.5):
+        apply_house_rcparams()
+        fig, axes = plt.subplots(3, 3, figsize=FIGSIZE, sharex=True)
+        for i, (ax, c) in enumerate(zip(axes.ravel(), ORDER)):
+            rs = rows[c]
+            yrs = np.array([int(r["year"]) for r in rs])
+            y = np.array([float(r["q_demeaned"]) for r in rs])
+            reg = np.array([int(r["regime"]) for r in rs])
+            ax.plot(yrs, y, color=BLACK, lw=1.0)
+            for k in sorted(set(reg)):
+                sel = reg == k
+                level = float(rs[int(np.argmax(sel))]["regime_mean_demeaned"])
+                ax.plot([yrs[sel][0], yrs[sel][-1]], [level, level],
+                        color=ORDINAL_RAMP[2]["color"], lw=1.6, solid_capstyle="butt")
+            for tau in summary_taus[c]:
+                ax.axvline(tau - 0.5, color=ORDINAL_RAMP[3]["color"], lw=0.8, ls="--")
+            name = NAMES[c] + ("" if c in n8 else r"$^{\mathrm{a}}$")
+            ax.set_title(f"({PANELS[i]}) {name}: {', '.join(map(str, summary_taus[c]))}",
+                         fontsize=7.5)
+            ax.set_xlim(1972, 2025)
+            ax.set_xticks([1980, 2000, 2020])
+            ax.tick_params(labelsize=7, length=2.5)
+            for s in ("top", "right"):
+                ax.spines[s].set_visible(False)
+        for ax in axes[:, 0]:
+            ax.set_ylabel("$q_{it}$, demeaned", fontsize=7.5)
+        fig.tight_layout(h_pad=0.5, w_pad=0.6)
+        save_print(fig, path)
+        plt.close(fig)
 
 
 def main(argv=None):

@@ -4,8 +4,8 @@ Data building: this module needs the raw download named below (JSTdatasetR6.dta,
 Macrohistory Database), and neither the quick nor the full mode runs it. The file it
 writes ships in inputs/.
 
-The sensitivity design SJ adds to the principal break dates the systemic banking
-crises of each currency's issuing country. The crises come from the Jordà-Schularick-
+The sensitivity design S-JST (SJ in the code) adds to the break dates of design E the systemic
+banking crises of each currency's issuing country. The crises come from the Jordà-Schularick-
 Taylor Macrohistory Database (release R6), variable crisisJST, a 0-1 dummy that takes
 the value 1 in the first year of a crisis and 0 otherwise. This script lists the years
 in which the dummy is 1 for the eight currencies whose issuer is in the database, and

@@ -1,0 +1,15 @@
+{
+ "fingerprint": "757fdb2743eaa977",
+ "registry_items": 1793,
+ "n_years": 50,
+ "D": 1000,
+ "R_per_matrix": 2000,
+ "positions": [
+  2668,
+  2676
+ ],
+ "matrices_position": 2668,
+ "chunks_read_from_checkpoints": 0,
+ "jobs": 8,
+ "wall_seconds": 1052.772229194641
+}

@@ -1,51 +1,56 @@
 """The finite-sample envelope decreases strictly from node to node on the grid of step
-0.5 over K in every configuration computed in Section 4 of the article (article
-section 2: "The finite-sample envelope decreases strictly from node to node on the
+0.5 over K in every configuration computed in Section 4 of the article (Section 2 of
+the article: "The finite-sample envelope decreases strictly from node to node on the
 grid of step 0.5 over K in every configuration computed in Section 4, and every
-half-power point computed there lies between the two adjacent nodes that bracket one
-half; this is verified numerically on that grid, not proved").
+tangency point computed there lies between the two adjacent nodes that bracket one
+half. We check both properties numerically and do not prove them.").
 
 Three sets of configurations (T, lambda) are scanned.
 
-Table 1. The 404 configurations of the grid T in {45, 50, 60, 80, 100, 150, 200, 300},
-m = 0, ..., 5: the 404 rows of
+Table 1. The 432 configurations of the grid T in {45, 50, 60, 80, 100, 150, 200, 300},
+m = 0, ..., 5: the 432 rows of
 reference/calibration/cbar_surface_exact/cbar_surface_exact.csv, with their
-break fractions and their exact half-power points cbar_1/2.
+break fractions and their exact tangency points cbar_1/2.
 
-The lattices. The other configurations of Section 4.1 at which the envelope is
+The lattices. The other configurations of Section 4 at which the envelope is
 computed, those not in Table 1:
   * the trimming lattices of the four cells (m, T) = (1, 60), (2, 60), (3, 60),
-    (2, 100) (Section 4.1, "varying the trimming"; supplement Section S4,
-    "Trimming"): every distinct (T, lambda) of
+    (2, 100) (Section 4.1, "the trimming of the lattice"; Section S3.1 of the
+    supplement, "Trimming"): every distinct (T, lambda) of
     reference/calibration/surface_summaries/surface_trimming_configs.csv,
-    with the half-power point of that file. For each trimming eps in
-    {0.10, 0.15, 0.20} the file holds two lattices (the two the supplement
-    describes): "theory", the lattice of Lambda_eps (minimum spacing eps), and
-    "generator", the endpoint trimming varied with the spacing rule held fixed. Both
+    with the tangency point of that file. For each trimming eps in
+    {0.10, 0.15, 0.20} the file holds two lattices, named in its column convention:
+    "theory", equispaced on [eps, 1 - eps] with consecutive breaks at least eps
+    apart (the lattice of Section S3.1, whose numbers the texts print), and
+    "generator", the endpoint trimming varied with the spacing rule held fixed
+    (computed; the texts describe the first lattice only). Both
     are scanned; the column computed_for names the lattices a configuration belongs
     to;
-  * Proposition 1 at T = 52, 100, 200, 400 (Section 4.1): the one- and two-break
-    lattices on which the scaled displacements are computed (part iii, with the
-    half-power points of
-    reference/calibration/propflat_exact/propflat_exact_configs.csv), and
-    the designs at which the power gap at cbar = -7 is computed (part i: the
-    two-break lattice and the design without breaks). Section 4 computes no
-    half-power point for the design without breaks at T = 52 and 400; there the
-    grid alone is scanned.
+  * the lattices of mlb/propflat_exact.py at T = 50, 100, 200, 400: the two-break
+    lattice and the design without breaks at which the power gap at cbar = -7 is
+    computed (the rows with part = power_m7 of
+    reference/calibration/propflat_exact/propflat_exact_configs.csv; Section 4.1,
+    and Section S3.1 of the supplement, "The rate"), and the one- and two-break
+    lattices on which the scaled displacements are computed (the rows with
+    part = cbar_half of that file, with their tangency points; not printed in
+    the texts).
+    Section 4 computes no tangency point for the design without breaks at
+    T = 400; there the grid alone is scanned. At T = 50 every configuration of
+    these lattices is a configuration of Table 1.
 A configuration that these files share with Table 1 is scanned once, in Table 1;
-the half-power points the files give for it are checked against its Table 1
+the tangency points the files give for it are checked against its Table 1
 bracket.
 
-The rule comparison. Section 4.2 ("Fixing cbar = -7 against following the
-half-power point") compares 78 configurations: the equispaced placement
-lambda_j = j/(m+1) of every cell of Table 1 and the placement whose half-power point
-lies farthest from -7. They are the 78 rows with X = cbar_half(config) of
-reference/calibration/rule_comparison/rule_configs.csv. 51 of them are
+The rule comparison. Section 4.3 ("The Noncentrality Parameter: -7 or the Tangency
+Point") compares 88 configurations: the equispaced placement
+lambda_j = j/(m+1) of every cell of Table 1 and the placement whose tangency point
+lies farthest from -7. They are the 88 rows with X = cbar_half(config) of
+reference/calibration/rule_comparison/rule_configs.csv. 56 of them are
 configurations of Table 1 (the placement without breaks, the equispaced placement
-with one break, and the 35 farthest placements); their half-power points in that file
-must equal those of Table 1. The other 27, the equispaced placements with m = 2, ...,
-5 (8 + 8 + 6 + 5 cells), are not on the lattice of Table 1; they are scanned with the
-half-power points that file computes for them (break dates checked against the
+with one break, and the 40 farthest placements); their tangency points in that file
+must equal those of Table 1. The other 32, the equispaced placements with m = 2, ...,
+5 (8 cells each), are not on the lattice of Table 1; they are scanned with the
+tangency points that file computes for them (break dates checked against the
 file's).
 
 Designs. The envelope depends on lambda only through the break dates
@@ -60,18 +65,18 @@ For each configuration the power of the 5% envelope test against c = cbar,
     Pi^T_lambda(cbar) = P_{c = cbar}[L_T(cbar) < b^T_lambda(cbar)],
 
 is computed exactly (Imhof's formula; mlb/envelope_exact.power_at, the function
-from which the half-power points of those files were computed) at the 35 nodes
+from which the tangency points of those files were computed) at the 35 nodes
 cbar = -20, -19.5, ..., -3 of K = [-20, -3], the grid on which the strict decrease of
 the limit envelope is verified (mlb/limit_envelope.py), and at
 cbar_1/2. A configuration passes if the 34 successive differences
 Pi(cbar_{k+1}) - Pi(cbar_k) are all negative. Then Pi^T_lambda - 1/2 changes sign
 exactly once on the grid; the script reports the two nodes that bracket the change,
-checks that the half-power point lies between them, and reports Pi^T_lambda at that
+checks that the tangency point lies between them, and reports Pi^T_lambda at that
 point (one half up to the root search's tolerance). Strict decrease between the
 nodes is not examined: the statement is verified on the grid, not proved.
-Cross-checks: Pi at -7 on the grid equals the power at -7 of the Proposition 1 file
-(part power_m7, T = 52, ..., 400; the same function and call) to 1e-9 (1 + |b|); the
-half-power points of the trimming and Proposition 1 files for configurations of
+Cross-checks: Pi at -7 on the grid equals the power at -7 of the propflat_exact file
+(part power_m7, T = 50, ..., 400; the same function and call) to 1e-9 (1 + |b|); the
+tangency points of the trimming and propflat_exact files for configurations of
 Table 1 lie in the Table 1 brackets; those of the rule file for configurations of
 Table 1 equal Table 1's; and configurations of one design have the same Pi on the
 grid to 1e-9 (1 + |b|).
@@ -86,20 +91,20 @@ Outputs (output/critical_values/envelope_monotonicity/, or --out-dir):
                                        -20 and at -3, the bracketing nodes, Pi at
                                        cbar_1/2;
   envelope_monotonicity.json           Table 1: the counts and the extremes over
-                                       the 404;
+                                       the 432;
   envelope_monotonicity_lattices_grid.csv, envelope_monotonicity_lattices.csv
                                        the same for the lattices (Pi at cbar_1/2
-                                       empty where no half-power point is
+                                       empty where no tangency point is
                                        computed), the verdicts with the source of
                                        cbar_1/2 and the lattices of each
                                        configuration;
   envelope_monotonicity_lattices.json  the counts and the extremes over the
                                        lattices and their two cross-checks;
   envelope_monotonicity_rule_grid.csv, envelope_monotonicity_rule.csv,
-  envelope_monotonicity_rule.json      the same for the 27 configurations of the
+  envelope_monotonicity_rule.json      the same for the 32 configurations of the
                                        rule comparison that are not in Table 1
                                        (the verdicts with the break dates), and
-                                       the check of the 51 that are;
+                                       the check of the 56 that are;
   envelope_monotonicity_section_4.json the totals over every design computed in
                                        Section 4 and the configurations that are one
                                        design;
@@ -110,8 +115,8 @@ All but the three grid files are functions of the grid files and of the inputs
 alone.
 
     python mlb/envelope_monotonicity.py [--out-dir D] [--jobs N]
-        [--check]                       compute everything (637 configurations;
-                                        about 61 CPU-minutes on an idle machine,
+        [--check]                       compute everything (647 configurations;
+                                        about 60 CPU-minutes on an idle machine,
                                         about 15 minutes at --jobs 4; two to three
                                         times longer on a loaded one)
     ... --part NAME[,NAME...] [--out-dir D] [--jobs N]
@@ -120,15 +125,15 @@ alone.
                                         (parts T45, T50, T60, T80, T100, T150,
                                         T200, T300 of Table 1),
                                         D/envelope_monotonicity_lattices_grid_T<T>.csv
-                                        (parts lattices_T52, lattices_T60,
-                                        lattices_T100, lattices_T400) and
+                                        (parts lattices_T60, lattices_T100,
+                                        lattices_T400) and
                                         D/envelope_monotonicity_rule_grid_part.csv
-                                        (part rule: the 27 configurations of the
+                                        (part rule: the 32 configurations of the
                                         rule comparison, T = 45, ..., 300)
     ... --T 300,200 [...]               the Table 1 and lattice parts of these T
                                         (the part rule is selected by its name)
     ... --aggregate [--out-dir D] [--check]
-                                        the outputs from the thirteen part files
+                                        the outputs from the twelve part files
                                         in D
     ... --aggregate --grids-dir G [--out-dir D] [--check]
                                         the outputs from the three grid files
@@ -142,7 +147,7 @@ alone.
                                         (reads nothing else; exit 0 only if every
                                         one reports strict decrease)
 
-Table 1 is about 39 CPU-minutes, the lattices about 20 and the part rule about 3;
+Table 1 is about 40 CPU-minutes, the lattices about 16 and the part rule about 3;
 no part exceeds about 10 CPU-minutes (T300, lattices_T60). Each run prints its
 estimate first.
 
@@ -190,8 +195,8 @@ from mlb import paths  # noqa: E402
 
 SECTION, OBJ = "critical_values", "envelope_monotonicity"
 T_GRID = (45, 50, 60, 80, 100, 150, 200, 300)
-LATTICE_T = (52, 60, 100, 400)
-PROP1_T = (52, 100, 200, 400)
+LATTICE_T = (60, 100, 400)
+PROP1_T = (50, 100, 200, 400)
 GRID = tuple(-20.0 + 0.5 * k for k in range(35))
 I_MINUS7 = GRID.index(-7.0)
 TOL = 1e-9
@@ -289,7 +294,7 @@ def _read(path):
 
 
 def configurations(path=SURFACE):
-    """The 404 rows of the exact surface, in the file's order."""
+    """The 432 rows of the exact surface, in the file's order."""
     rows = _read(path)
     return [
         dict(
@@ -320,7 +325,7 @@ def _trimming_rows():
 
 
 def _prop1_rows():
-    """(T, lambda text, cbar_1/2 text or '', None, tag, value) of the Proposition 1
+    """(T, lambda text, cbar_1/2 text or '', None, tag, value) of the propflat_exact
     file at the T of Section 4."""
     out = []
     for r in _read(PROP1):
@@ -329,9 +334,9 @@ def _prop1_rows():
             continue
         lam = [r[k] for k in ("lambda1", "lambda2") if r[k]]
         if r["part"] == "cbar_half":
-            out.append((T, lam, r["value"], None, "proposition_1_iii", r["value"]))
+            out.append((T, lam, r["value"], None, "propflat_iii", r["value"]))
         elif r["part"] == "power_m7":
-            out.append((T, lam, "", None, "proposition_1_i", r["value"]))
+            out.append((T, lam, "", None, "propflat_i", r["value"]))
         else:
             raise InputError(f"{PROP1}: unexpected part {r['part']!r}")
     return out
@@ -342,7 +347,7 @@ def _key(T, lam_text):
 
 
 def lattice_configurations(table1=None):
-    """The configurations of the trimming and Proposition 1 lattices that are not in
+    """The configurations of the trimming and propflat_exact lattices that are not in
     Table 1, sorted by (T, m, lambda)."""
     t1 = {(c["T"], c["lambdas"]) for c in (table1 or configurations())}
     found = {}
@@ -373,7 +378,7 @@ def lattice_configurations(table1=None):
             raise InputError(f"{source}: {key} and {c['key']} are one configuration")
         if cbar_text:
             if c["cbar_half_text"] and c["cbar_half_text"] != cbar_text:
-                raise InputError(f"{key}: two different half-power points")
+                raise InputError(f"{key}: two different tangency points")
             c.update(
                 cbar_half_text=cbar_text,
                 cbar_half=float(cbar_text),
@@ -387,9 +392,9 @@ def lattice_configurations(table1=None):
     return out
 
 
-def shared_half_power_points(table1):
-    """(config_key, cbar_1/2 text, file) for each half-power point that the trimming
-    and Proposition 1 files give for a configuration of Table 1."""
+def shared_tangency_points(table1):
+    """(config_key, cbar_1/2 text, file) for each tangency point that the trimming
+    and propflat_exact files give for a configuration of Table 1."""
     t1 = {(c["T"], c["lambdas"]): c["key"] for c in table1}
     out = set()
     rows = [(r, TRIMMING.name) for r in _trimming_rows()]
@@ -413,7 +418,7 @@ def _rule_key(T, lambdas):
 
 
 def rule_comparison(table1):
-    """The 78 configurations of the rule comparison (the rows with
+    """The 88 configurations of the rule comparison (the rows with
     X = cbar_half(config) of the rule file), as two lists: [(config_key, cbar_1/2
     text)] of those in Table 1, and the configurations of the others (the
     equispaced placements lambda_j = j/(m+1)), sorted by (T, m). The break dates of
@@ -477,11 +482,11 @@ def all_sets():
 
 
 def power_at_minus7():
-    """{(T, lambda): Pi at -7} of the Proposition 1 file at the T of Section 4."""
+    """{(T, lambda): Pi at -7} of the propflat_exact file at the T of Section 4."""
     return {
         (T, tuple(float(x) for x in lam)): float(value)
         for T, lam, _, _, tag, value in _prop1_rows()
-        if tag == "proposition_1_i"
+        if tag == "propflat_i"
     }
 
 
@@ -559,7 +564,7 @@ def read_grid(paths_):
 # ------------------------------------------------------------------- the verdicts
 def verdict(cfg, values):
     """The verdict and the reported numbers of one configuration (inside is None
-    where the configuration has no half-power point)."""
+    where the configuration has no tangency point)."""
     pi, at_root = values[: len(GRID)], values[len(GRID)]
     diffs = [b - a for a, b in zip(pi, pi[1:])]
     k = max(range(len(diffs)), key=lambda i: diffs[i])
@@ -642,7 +647,7 @@ def summary(configs, vals):
     return dict(
         statement="Pi^T_lambda decreases strictly from node to node on the grid of "
         "step 0.5 over K = [-20, -3] in "
-        "every configuration of the grid of Table 1, so the half-power point is the "
+        "every configuration of the grid of Table 1, so the tangency point is the "
         "unique root of Pi^T_lambda = 1/2 on the grid",
         grid=dict(lo=GRID[0], hi=GRID[-1], step=0.5, n_nodes=len(GRID)),
         n_configurations=len(keys),
@@ -664,7 +669,7 @@ def summary(configs, vals):
 
 
 def _minus7_agreement(configs, vals, lattices, lat_vals):
-    """Pi at -7 on the grid against the power at -7 of the Proposition 1 file."""
+    """Pi at -7 on the grid against the power at -7 of the propflat_exact file."""
     ref = power_at_minus7()
     grid = {}
     for cs, vs in ((configs, vals), (lattices, lat_vals)):
@@ -696,7 +701,7 @@ def lattice_summary(lattices, lat_vals, configs, vals):
     n_dec = sum(v[k]["decreasing"] for k in keys)
     n_in = sum(v[k]["inside"] is True for k in keys)
     t1 = {c["key"]: verdict(c, vals[c["key"]]) for c in configs}
-    shared = shared_half_power_points(configs)
+    shared = shared_tangency_points(configs)
     n_shared_in = sum(
         t1[k]["bracket_lo"] is not None
         and t1[k]["bracket_lo"] <= float(x) <= t1[k]["bracket_hi"]
@@ -705,8 +710,8 @@ def lattice_summary(lattices, lat_vals, configs, vals):
     return dict(
         statement="Pi^T_lambda decreases strictly from node to node on the grid of "
         "step 0.5 over K = [-20, -3] in "
-        "every configuration of the trimming and Proposition 1 lattices that is not "
-        "in Table 1; where a half-power point is computed it is the unique root of "
+        "every configuration of the trimming and propflat_exact lattices that is not "
+        "in Table 1; where a tangency point is computed it is the unique root of "
         "Pi^T_lambda = 1/2 on the grid (the totals over Section 4 are in "
         f"{SEC4_JSON_FILE})",
         grid=dict(lo=GRID[0], hi=GRID[-1], step=0.5, n_nodes=len(GRID)),
@@ -729,10 +734,10 @@ def lattice_summary(lattices, lat_vals, configs, vals):
         largest_pi_at_minus3=max(v[k]["pi_hi"] for k in keys),
         shared_with_table_1=dict(
             n_configurations=len({k for k, _, _ in shared}),
-            n_half_power_points=len(shared),
+            n_tangency_points=len(shared),
             n_in_table_1_bracket=n_shared_in,
         ),
-        pi_at_minus7_against_proposition_1=_minus7_agreement(
+        pi_at_minus7_against_propflat=_minus7_agreement(
             configs, vals, lattices, lat_vals
         ),
     )
@@ -753,9 +758,9 @@ def rule_summary(rule, rule_vals, configs):
     return dict(
         statement="Pi^T_lambda decreases strictly from node to node on the grid of "
         "step 0.5 over K = [-20, -3] in "
-        "every configuration of the comparison of Section 4.2 that is not in Table 1 "
+        "every configuration of the comparison of Section 4.3 that is not in Table 1 "
         "(the equispaced placements lambda_j = j/(m+1), m = 2, ..., 5), so the "
-        "half-power point is the unique root of Pi^T_lambda = 1/2 on the grid",
+        "tangency point is the unique root of Pi^T_lambda = 1/2 on the grid",
         grid=dict(lo=GRID[0], hi=GRID[-1], step=0.5, n_nodes=len(GRID)),
         n_configurations=len(keys),
         configurations_by_T=by_T,
@@ -793,7 +798,7 @@ def section_4_summary(sets, vals):
     the lattices described in the text and the rule comparison."""
     named = dict(
         table1="table_1",
-        lattices="trimming_and_proposition_1_lattices",
+        lattices="trimming_and_propflat_lattices",
         rule="rule_comparison_not_in_table_1",
     )
     text = []
@@ -837,7 +842,7 @@ def section_4_summary(sets, vals):
             n_designs_with_cbar_half=len(
                 {d for d, _, c in verdicts if c["cbar_half"] is not None}
             ),
-            n_half_power_points=len(rooted),
+            n_tangency_points=len(rooted),
             n_cbar_half_in_bracket=sum(w["inside"] is True for w in rooted),
         )
 
@@ -848,7 +853,7 @@ def section_4_summary(sets, vals):
         for g in named.values()
     }
     sources["table_1"]["file"] = JSON_FILE
-    sources["trimming_and_proposition_1_lattices"].update(
+    sources["trimming_and_propflat_lattices"].update(
         file=LAT_JSON_FILE,
         lattices=sorted(tags),
     )
@@ -857,9 +862,9 @@ def section_4_summary(sets, vals):
         statement="Pi^T_lambda decreases strictly from node to node on the grid of "
         "step 0.5 over K = [-20, -3] in "
         "every design at which Section 4 of the article computes the envelope: Table "
-        f"1 ({JSON_FILE}), the trimming and Proposition 1 lattices of Section 4.1 "
+        f"1 ({JSON_FILE}), the trimming and propflat_exact lattices of Section 4.1 "
         f"({LAT_JSON_FILE}) and the equispaced placements of the comparison of "
-        f"Section 4.2 that are not in Table 1 ({RULE_JSON_FILE}); every half-power "
+        f"Section 4.3 that are not in Table 1 ({RULE_JSON_FILE}); every tangency "
         "point computed there lies between the two nodes that bracket Pi = 1/2, so "
         "it is the unique root of Pi^T_lambda = 1/2 on the grid",
         design="T and the break dates tau_j = floor(lambda_j T): configurations with "
@@ -885,10 +890,10 @@ def statement_holds(files):
     sh = lat["shared_with_table_1"]
     return (
         sec["all_strictly_decreasing"]
-        and sec["n_cbar_half_in_bracket"] == sec["n_half_power_points"]
+        and sec["n_cbar_half_in_bracket"] == sec["n_tangency_points"]
         and sec["same_design_pi_agree"]
-        and sh["n_in_table_1_bracket"] == sh["n_half_power_points"]
-        and lat["pi_at_minus7_against_proposition_1"]["agree"]
+        and sh["n_in_table_1_bracket"] == sh["n_tangency_points"]
+        and lat["pi_at_minus7_against_propflat"]["agree"]
         and rule["n_cbar_half_equal_to_table_1"] == rule["n_in_table_1"]
     )
 
@@ -957,14 +962,14 @@ def build(sets, vals):
             lattices=dict(
                 trimming="every distinct (T, lambda) of the trimming file that is "
                 "not in Table 1",
-                proposition_1="every (T, lambda) of the parts cbar_half and power_m7 "
-                "of the Proposition 1 file with T in "
+                propflat="every (T, lambda) of the parts cbar_half and power_m7 "
+                "of the propflat_exact file with T in "
                 f"{list(PROP1_T)} that is not in Table 1",
                 T=list(LATTICE_T),
             ),
             rule_comparison=f"every row of the rule file with X = {RULE_X} that is not "
             "in Table 1 (the equispaced placements lambda_j = "
-            "j/(m+1)), with that file's half-power point",
+            "j/(m+1)), with that file's tangency point",
             design="(T, tau_j = floor(lambda_j T)); the totals over Section 4 count "
             "designs",
         ),
@@ -1065,7 +1070,7 @@ def show_reference(ref_dir):
                 extra = (
                     f" ({w['n_configurations']} configurations); cbar_1/2 between "
                     f"the bracketing nodes {w['n_cbar_half_in_bracket']} of "
-                    f"{w['n_half_power_points']}"
+                    f"{w['n_tangency_points']}"
                 )
             else:
                 n, n_dec = w["n_configurations"], w["n_strictly_decreasing"]
@@ -1290,15 +1295,15 @@ def main(argv=None):
         f"designs ({len(sec['same_design'])} configurations are designs counted "
         f"before); strictly decreasing {sec['n_designs_strictly_decreasing']} of "
         f"{sec['n_designs']} designs; cbar_1/2 in bracket "
-        f"{sec['n_cbar_half_in_bracket']} of {sec['n_half_power_points']}"
+        f"{sec['n_cbar_half_in_bracket']} of {sec['n_tangency_points']}"
     )
     print(
-        f"cross-checks: shared half-power points in the Table 1 bracket "
+        f"cross-checks: shared tangency points in the Table 1 bracket "
         f"{lat['shared_with_table_1']['n_in_table_1_bracket']} of "
-        f"{lat['shared_with_table_1']['n_half_power_points']}; Pi(-7) against "
-        f"Proposition 1: max |difference| "
-        f"{lat['pi_at_minus7_against_proposition_1']['max_abs_difference']!r}; rule "
-        f"file's half-power points equal to Table 1's "
+        f"{lat['shared_with_table_1']['n_tangency_points']}; Pi(-7) against "
+        f"propflat_exact: max |difference| "
+        f"{lat['pi_at_minus7_against_propflat']['max_abs_difference']!r}; rule "
+        f"file's tangency points equal to Table 1's "
         f"{rule['rule_comparison']['n_cbar_half_equal_to_table_1']} of "
         f"{rule['rule_comparison']['n_in_table_1']}; one design, max |Pi difference| "
         f"{sec['same_design_max_abs_pi_difference']!r}"

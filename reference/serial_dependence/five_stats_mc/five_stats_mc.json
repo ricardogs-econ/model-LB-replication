@@ -1,0 +1,286 @@
+{
+ "fingerprint": "9e4a23a16e81c6bf",
+ "R": 250000,
+ "R_cv": 1000000,
+ "n_designs": 64,
+ "n_cells": 768,
+ "tangency_points": {
+  "T50_const": [
+   -7.703456252030507,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m1_0.150": [
+   -8.57385673820611,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m1_0.267": [
+   -8.597550745931924,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m1_0.383": [
+   -8.581503738707843,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m1_0.500": [
+   -8.526963824578203,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m1_0.617": [
+   -8.450604026770813,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m1_0.733": [
+   -8.320233889649312,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m1_0.850": [
+   -8.145598651555975,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.150_0.383": [
+   -9.395577264030747,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.150_0.500": [
+   -9.420629129636431,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.150_0.617": [
+   -9.388067813177631,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.150_0.733": [
+   -9.282222657706512,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.150_0.850": [
+   -9.099640103270993,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.267_0.500": [
+   -9.394146373619034,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.267_0.617": [
+   -9.384599503945383,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.267_0.733": [
+   -9.29812549226548,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.267_0.850": [
+   -9.125722629665077,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.383_0.617": [
+   -9.312533039799453,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.383_0.733": [
+   -9.253639642321328,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.383_0.850": [
+   -9.099530965074537,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.500_0.733": [
+   -9.148738389618599,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.500_0.850": [
+   -9.021230824405254,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m2_0.617_0.850": [
+   -8.914308388681803,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.350_0.550": [
+   -10.194572991030013,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.350_0.650": [
+   -10.210175577817061,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.350_0.750": [
+   -10.14213156676544,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.350_0.850": [
+   -9.98687711539087,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.450_0.650": [
+   -10.203137683312532,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.450_0.750": [
+   -10.163915218158582,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.450_0.850": [
+   -10.026688496105873,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.550_0.750": [
+   -10.109453387262842,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.550_0.850": [
+   -10.000202086059899,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.150_0.650_0.850": [
+   -9.905389197848907,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.250_0.450_0.650": [
+   -10.15795860061935,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.250_0.450_0.750": [
+   -10.125324087388295,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.250_0.450_0.850": [
+   -9.992638817544893,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.250_0.550_0.750": [
+   -10.099705618138254,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.250_0.550_0.850": [
+   -9.994035398341133,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.250_0.650_0.850": [
+   -9.919051619239681,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.350_0.550_0.750": [
+   -10.020747135660253,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.350_0.550_0.850": [
+   -9.922423405374003,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.350_0.650_0.850": [
+   -9.874782802490737,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m3_0.450_0.650_0.850": [
+   -9.772587223159253,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m4_0.150_0.360_0.570_0.780": [
+   -10.967176799127305,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m4_0.150_0.360_0.570_0.850": [
+   -10.890443900169766,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m4_0.150_0.360_0.640_0.850": [
+   -10.867134787099474,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m4_0.150_0.430_0.640_0.850": [
+   -10.857964534460026,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m4_0.220_0.430_0.640_0.850": [
+   -10.822406821807006,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m5_0.150_0.312_0.473_0.635_0.796": [
+   -11.783704601226654,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m5_0.150_0.312_0.473_0.635_0.850": [
+   -11.729969823390023,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m5_0.150_0.312_0.473_0.688_0.850": [
+   -11.717094087620975,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m5_0.150_0.312_0.527_0.688_0.850": [
+   -11.711685589924231,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m5_0.150_0.365_0.527_0.688_0.850": [
+   -11.699549451630439,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_m5_0.204_0.365_0.527_0.688_0.850": [
+   -11.649386725820994,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_eq2": [
+   -9.33112967409048,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_eq3": [
+   -10.120371360932799,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_eq4": [
+   -10.900707789764938,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T50_eq5": [
+   -11.730490204555753,
+   "own cbar_half (general_designs.csv)"
+  ],
+  "T100_m0": [
+   -7.473222803831649,
+   "cell mean of Table 1 (rule_comparison)"
+  ],
+  "T100_m1": [
+   -7.918277089738564,
+   "cell mean of Table 1 (rule_comparison)"
+  ],
+  "T100_m2": [
+   -8.373494009289564,
+   "cell mean of Table 1 (rule_comparison)"
+  ],
+  "T100_m3": [
+   -8.831239551171105,
+   "cell mean of Table 1 (rule_comparison)"
+  ],
+  "T100_m4": [
+   -9.300481754583407,
+   "cell mean of Table 1 (rule_comparison)"
+  ],
+  "T100_m5": [
+   -9.76522454479304,
+   "cell mean of Table 1 (rule_comparison)"
+  ]
+ },
+ "positions": {
+  "app_seeds": [
+   [
+    1977,
+    2012
+   ],
+   [
+    2196,
+    2198
+   ]
+  ],
+  "general_seeds": [
+   [
+    10000,
+    10792
+   ]
+  ]
+ },
+ "seconds_cv": 3081.8481833934784,
+ "wall_seconds": 12596.752715587616,
+ "read_from_checkpoints": 0
+}

@@ -1,0 +1,15 @@
+{
+ "fingerprint": "6b04c558a457ab3e",
+ "n_streams": 66,
+ "n_units": 1320,
+ "R": 1000,
+ "r_block": 50,
+ "positions": {
+  "first": 2467,
+  "last": 2527,
+  "general_first": 14300,
+  "general_last": 14304
+ },
+ "read_from_checkpoints": 0,
+ "wall_seconds": 12.717459917068481
+}

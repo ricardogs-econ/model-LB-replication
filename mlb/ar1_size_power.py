@@ -1,29 +1,31 @@
-"""Table S1 (stab:ar1): MZ_t at cbar = -7, the paper's test, under AR(1) errors.
+"""MZ_t at cbar = -7 under AR(1) errors: the sizes and powers with the difference-based s^2
+quoted in Section 5 and Section S3.5 of the supplement.
 
 Reference files: reference/serial_dependence/ar1_size_power/ar1_size_power.csv and
 ar1_maic_cv.csv (a full run compares them byte for byte). --table-from-reference
-renders Table S1 (stab_ar1.tex) from the reference ar1_size_power.csv, with the
-function the full run uses, and simulates nothing.
+renders stab_ar1.tex, a table the paper does not print, from the reference
+ar1_size_power.csv, with the function the full run uses, and simulates nothing.
 
 Test: MZ_t detrended at cbar = -7, two arms of the long-run variance:
-  const  the difference-based s^2 (kernel code 0, tab:cv's arm), against the
-         i.i.d. 5% critical value of tab:cv -- the reference
-         reference/calibration/tabcv_full_percentiles.csv (stat mzt,
+  const  the difference-based s^2 (kernel code 0), against the i.i.d. 5%
+         critical value of MZ_t with that estimator -- the reference
+         reference/calibration/tabcv_full_percentiles.csv of
+         mlb/critical_values_blocks.py, not printed in the paper (stat mzt,
          cv5; six decimals, the reference's own precision; R = 3,300,000);
   maic   the MAIC sieve (kernel code 1, kmax 12), against ITS OWN i.i.d. 5%
          critical value at -7, estimated here at R = 10^6 per cell.
 DGP (make_ar1_eps below, then kernel gen_dgp_nb):
   v_t = rho v_{t-1} + e_t, v_0 = 0;  u_t = (1 + c/T) u_{t-1} + v_t, u_0 = 0.
-Grid: T in {60, 100}, m in {0, 1, 2}, lambda_j = j/(m+1) (tab:cv's),
-rho in {0, 0.5} (the printed grid of Table S1); size at c = 0, power at c = -7 (the
-recommended test's diagonal; main) and c = -10 (the alternative of Table S1 and
-Section 4.4). R = 200,000 per entry. Common random numbers: the same e for every
-rho, c and arm of a replication. The run evaluates what the table prints, rho = 0.5
+Grid: T in {60, 100}, m in {0, 1, 2}, lambda_j = j/(m+1) (as critical_values_blocks.py),
+rho in {0, 0.5} (rho = 0.5 is the case quoted in Section 5); size at c = 0, power at
+c = -7 (the diagonal c = cbar) and c = -10 (the alternative quoted in Section 5).
+R = 200,000 per entry. Common random numbers: the same e for every
+rho, c and arm of a replication. The run evaluates what stab_ar1.tex holds, rho = 0.5
 at c = 0, -7 and -10 and rho = 0 at c = -10 (the i.i.d. column), both arms
 (ar1_size_power.csv has these rows), and the const arm at rho = 0, c = 0, whose
 draws are those of the agreement checks (ar1_agreement.csv); nothing else.
 
-Standard errors: against tab:cv's fixed critical value, binomial (the cv is an
+Standard errors: against the fixed critical value of the const arm, binomial (the cv is an
 input). For the maic arm the cv is estimated in this run: the cv
 stream is split into B blocks parallel to the evaluation blocks (B = 8 and 20),
 each block's cv and rate recomputed, and the block se is max(se_8, se_20). The
@@ -33,21 +35,25 @@ blocks and can fall below the binomial floor. The column se_block keeps the
 block se (empty for the const arm) and se_kind names the one that se reports.
 
 AGREEMENT CHECKS (on the const arm's rho = 0, c = 0 draws, before the table; in the
-nine cells T in {30, 60, 100}, m in {0, 1, 2} of tab:cv, the table's six among them):
+nine cells T in {30, 60, 100}, m in {0, 1, 2} of tabcv_full_percentiles.csv, the six of
+stab_ar1.tex among them):
   cv_agreement    the const i.i.d. cv at -7, recomputed from this run's rho = 0,
                   c = 0 draws (R = 200,000), is within 2 se (the block se of the
-                  5% quantile, the larger over B = 8 and 20) of the tab:cv reference
-                  in the 9 cells. tab:cv's lambda convention is that of
+                  5% quantile, the larger over B = 8 and 20) of the reference value
+                  in the 9 cells. The reference's lambda convention is that of
                   critical_values_blocks.py: lambda_j = j/(m+1) and
                   break_pos_from_lambdas(T, lambda) -- the same call used here.
-  size_agreement  with rho = 0, the const arm's size against the tab:cv cv is
+  size_agreement  with rho = 0, the const arm's size against the reference cv is
                   within 2 se (binomial) of 0.05 in the 9 cells.
 
 THE CHECKS FAIL; THE TABLE IS COMPUTED: cv_agreement fails at (60,0) and
 size_agreement at (60,0) and (60,1). The two checks are 18 two-sided 2-se tests
 without a multiplicity allowance (P(at least one beyond 2 se) = 0.57 under
 perfect agreement); over the 9 cells the sum of z^2 has p = 0.17 and 0.14, and
-no cell is beyond 2.4 se. The verdict stays FAIL. With
+no cell is beyond 2.4 se; the largest |z| (2.30 and 2.34) is below the Bonferroni
+bound for the nine cells (2.77, two-sided, 5%). The manifest records the per-cell
+verdict FAIL as computed; the console prints, for each check, the cells beyond 2 se
+beside the joint tests and whether these agree with the calibration. With
 --proceed-after-agreement-failure the table is computed anyway and the manifest
 records the verdict (cells, z, the joint sum of z^2 and its p) and the reason
 (AGREEMENT_OVERRIDE below); without the option a failed check stops the run.
@@ -86,6 +92,8 @@ import numpy as np  # noqa: E402
 from mlb import paths  # noqa: E402
 from mlb import kernel_numba as kn  # noqa: E402
 
+# output/robustness/ar1_size_power/ is compared with reference/serial_dependence/
+# ar1_size_power/, the folder of the key "calibration_robustness" of mlb/paths.py
 SECTION = "robustness"
 REFERENCE_DIR = "calibration_robustness"
 OBJ = "ar1_size_power"
@@ -127,8 +135,8 @@ def lambdas(m):
 
 
 def make_ar1_eps(rng, T, rho):
-    """AR(1) innovations eps_t = rho*eps_{t-1} + e_t, e_t ~ N(0,1).
-    rho=0 returns pure i.i.d. e (the innovations of the i.i.d. DGP)."""
+    """The AR(1) errors v_t = rho v_{t-1} + e_t, v_0 = 0, e_t i.i.d. N(0,1) (the vector
+    passed to kernel gen_dgp_nb as eps); rho = 0 returns e itself (the i.i.d. DGP)."""
     e = rng.standard_normal(T)
     if rho == 0.0:
         return e
@@ -324,7 +332,7 @@ def main(argv=None):
                          "reference files were computed; the checks' verdict (FAIL) is recorded "
                          "unchanged, with the reason")
     ap.add_argument("--table-from-reference", action="store_true",
-                    help="render Table S1 (stab_ar1.tex) from the reference "
+                    help="render stab_ar1.tex (not printed in the paper) from the reference "
                          "ar1_size_power.csv into --out-dir; nothing is simulated")
     ap.add_argument("--out-dir", help="the folder of --table-from-reference")
     a = ap.parse_args(argv)
@@ -353,7 +361,7 @@ def main(argv=None):
            "blocks": BLOCKS, "seed_base": SEED_BASE, "cell_stride": CELL_STRIDE,
            "cv_offset": CV_OFFSET,
            "cv_sources": {
-               "const": ("tab:cv reference tabcv_full_percentiles.csv (mzt cv5, 6 "
+               "const": ("the block critical values tabcv_full_percentiles.csv (mzt cv5, 6 "
                          "decimals, R = 3,300,000; critical_values_blocks.py)"),
                "maic": "own i.i.d. null at -7, this run, R = 1,000,000"},
            "tabcv_lambda_convention": ("lambda_j = j/(m+1); break_pos_from_lambdas(T, "
@@ -384,18 +392,32 @@ def main(argv=None):
                                           if abs(float(r[col])) > 2],
                         bonferroni_threshold_9_tests_5pct=float(stats.norm.isf(0.05 / 18)))
     man["agreement_checks"] = joint
-    print(f"[ar1_size_power] cv_agreement {joint['cv_agreement']['verdict']}, "
-          f"size_agreement {joint['size_agreement']['verdict']}: {joint}", flush=True)
+    # The verdict of each check is the per-cell rule (every cell within 2 se), with no
+    # allowance for the nine cells: the console says so beside the joint tests, which
+    # decide whether the run agrees with the calibration (the verdict is recorded as
+    # computed in the manifest; it decides nothing in the step, which the comparison
+    # of the outputs with reference/ decides).
+    for g in ("cv_agreement", "size_agreement"):
+        j = joint[g]
+        joint_ok = j["max_abs_z"] <= j["bonferroni_threshold_9_tests_5pct"] and j["p_chi2"] > 0.05
+        print(f"[ar1_size_power] {g}: {len(j['cells_beyond_2se'])} of {j['df']} cells beyond "
+              f"2 se (per-cell rule, no allowance for multiplicity: {j['verdict']}"
+              f"{'' if not j['cells_beyond_2se'] else ', ' + '; '.join(j['cells_beyond_2se'])}); "
+              f"max |z| {j['max_abs_z']:.2f} against the Bonferroni bound "
+              f"{j['bonferroni_threshold_9_tests_5pct']:.2f} for {j['df']} two-sided tests at 5%, "
+              f"sum of z^2 {j['sum_z2']:.2f}, chi2({j['df']}) p = {j['p_chi2']:.2f}: "
+              f"{'consistent with' if joint_ok else 'NOT consistent with'} the calibration",
+              flush=True)
     failed = not (ok_t and ok_a)
     if failed and a.part == "all" and a.proceed_after_agreement_failure:
-        # The checks' verdict is NOT rewritten: it stays FAIL. The table is computed
-        # for the reason of AGREEMENT_OVERRIDE.
+        # The manifest records the checks' verdict (FAIL) as computed; the table is
+        # computed for the reason of AGREEMENT_OVERRIDE.
         rec = dict(agreement_verdict=joint, proceed_after_agreement_failure=True,
                    **AGREEMENT_OVERRIDE)
         man["agreement_override"] = rec
-        print("[ar1_size_power] agreement checks FAILED; the run proceeds "
-              "(--proceed-after-agreement-failure; recorded in the manifest)",
-              flush=True)
+        print("[ar1_size_power] agreement checks: the per-cell rule flags cells beyond 2 se "
+              "(above); the run proceeds (--proceed-after-agreement-failure; the verdict and "
+              "the reason are recorded in the manifest)", flush=True)
     elif failed or a.part == "agreement":
         if failed and a.part == "all":
             man["refused"] = ("an agreement check failed and "
@@ -462,7 +484,7 @@ def main(argv=None):
     assert len(set(ks)) == len(rows) == len(TS) * len(MS) * len(ARMS) * (len(CS) + 1)
     _wcsv(out / "ar1_size_power.csv", rows)
     _wcsv(out / "ar1_maic_cv.csv", cvrows)
-    table_s1(rows, out / "stab_ar1.tex")
+    ar1_table(rows, out / "stab_ar1.tex")
 
     ref_dir = paths.reference_dir(REFERENCE_DIR) / OBJ
     regen = {"references_present": ref_dir.is_dir()}
@@ -484,16 +506,17 @@ def main(argv=None):
     return 0
 
 
-def table_s1(rows, path):
-    """Table S1 (stab:ar1) from the rows of ar1_size_power.csv: rho = 0.5 at c = 0,
-    -7 and -10 and the i.i.d. column (rho = 0, c = -10), both arms; three decimals."""
+def ar1_table(rows, path):
+    """stab_ar1.tex (not printed in the paper) from the rows of ar1_size_power.csv:
+    rho = 0.5 at c = 0, -7 and -10 and the i.i.d. column (rho = 0, c = -10), both
+    arms; three decimals."""
     def g(T, m, arm, rho, c):
         return next(r for r in rows if (r["T"], r["m"], r["arm"], r["rho"], r["c"]) == (T, m, arm, rho, c))
 
-    L = [(r"% Table S1 (stab:ar1): MZ_t at cbar = -7, rho = 0.5; i.i.d. anchors "
+    L = [(r"% stab_ar1.tex: MZ_t at cbar = -7, rho = 0.5; i.i.d. anchors "
           r"(rho = 0) on the same alternative"),
          r"\begin{tabular}{@{}rr rrrr rrrr@{}}", r"\toprule",
-         r" & & \multicolumn{4}{c}{difference-based $s^2$ (tab:cv)} & \multicolumn{4}{c}{MAIC (own i.i.d. cv)} \\",
+         r" & & \multicolumn{4}{c}{difference-based $s^2$ (block cv)} & \multicolumn{4}{c}{MAIC (own i.i.d. cv)} \\",
          r"$T$ & $m$ & size & $\Pi(-7)$ & $\Pi(-10)$ & $\Pi_{\mathrm{iid}}(-10)$ & size & $\Pi(-7)$ & $\Pi(-10)$ & $\Pi_{\mathrm{iid}}(-10)$ \\",
          r"\midrule"]
     for m in MS:
@@ -508,7 +531,7 @@ def table_s1(rows, path):
 
 
 def table_from_reference(out_dir):
-    """Table S1 rendered from reference/serial_dependence/ar1_size_power/
+    """stab_ar1.tex rendered from reference/serial_dependence/ar1_size_power/
     ar1_size_power.csv into out_dir; nothing is simulated."""
     src = paths.reference_dir(REFERENCE_DIR) / OBJ / "ar1_size_power.csv"
     with open(src, encoding="utf-8", newline="") as fh:
@@ -517,8 +540,9 @@ def table_from_reference(out_dir):
                 for r in csv.DictReader(fh)]
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "stab_ar1.tex")
-    table_s1(rows, path)
-    print(f"[ar1_size_power] Table S1 rendered from {src.relative_to(paths.REPO_ROOT).as_posix()}"
+    ar1_table(rows, path)
+    print(f"[ar1_size_power] Table stab_ar1.tex (not printed in the paper) rendered from "
+          f"{src.relative_to(paths.REPO_ROOT).as_posix()}"
           f" -> {path}")
     return 0
 

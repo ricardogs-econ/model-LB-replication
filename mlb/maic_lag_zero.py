@@ -17,8 +17,7 @@ series, which carries no c-bar, so the share is that of the MAIC arm at c-bar = 
 
 A cell (m, T) pools its configurations with equal weight, as the calibration
 averages over the break fractions lambda. The grid is the article's, T in {45, 50, 60,
-80, 100, 150, 200, 300} and m in 0..5 (T >= 45, 45, 45, 45, 60, 80 for m = 0..5): 43
-cells.
+80, 100, 150, 200, 300} and m in 0..5 at every T: 48 cells.
 
 Standard error of a cell share
 ------------------------------
@@ -34,26 +33,26 @@ The reported se is therefore the overlap-aware one,
 N_ij the number of seeds configurations i and j share, c_ij the covariance of their
 k = 0 indicators on those shared draws (c_ii = phat_i (1 - phat_i)).
 maic_k_by_cell.csv writes the independence se (a lower bound here) and the
-perfect-correlation bound (mean_i sd_i) beside it. The digit rule is
-d = floor(-log10(2 se)), the 'd1' column of the table.
+perfect-correlation bound (mean_i sd_i) beside it. The 'd1' column of the table is
+d = floor(-log10(2 se)), the largest decimal place d with se <= 0.5 * 10^-d.
 
 Schedule (built in, so that a subset reproduces its rows of the reference output)
 ---------------------------------------------------------------------------------
     part       T                    m      R per config  cells  configs
-    T45_100    45 50 60 80 100      0..5   20000         25     242
+    T45_100    45 50 60 80 100      0..5   20000         30     270
     T150_300   150 200 300          0..5   10000         18     162
 
-Cost, one invocation per part, in task CPU time (divide by --jobs; each invocation
-also compiles the kernel, about 35 s in a fresh tree): T45_100 about 17
+Cost, one invocation per part, in CPU time summed over the workers (divide by --jobs;
+each invocation also compiles the kernel, about 35 s in a fresh tree): T45_100 about 18
 CPU-minutes, T150_300 about 14. Run them as separate invocations. A single cell
 takes seconds to a minute: (m = 0, T = 300) about 8 s, (m = 5, T = 80) about 22 s of
-task time.
+CPU time.
 
 Usage (from the root of the package)
 ------------------------------------
     python mlb/maic_lag_zero.py --part T150_300 --check --jobs 4
     python mlb/maic_lag_zero.py --part all --check --jobs 8
-    python mlb/maic_lag_zero.py --cells 0:300 5:80 --check
+    python mlb/maic_lag_zero.py --cells 0:300 5:60 --check
 
   --part {T45_100,T150_300,all}   whole parts of the schedule
   --cells m:T ...                 single cells
@@ -421,8 +420,10 @@ def _cfg_sort_key(line):
 # =================================================================== earlier outputs
 def load_prior(out, kernel_sha256):
     """The merged state left by earlier invocations in the output folder, or None.
-    It is reused only if the four data files agree with each other and the kernel is
-    the same; otherwise it is ignored, and the files are written afresh."""
+    It is reused only if maic_k_by_cell.csv and maic_k_by_config.csv have the current
+    layout and hold the same cells, maic_k_draws.npz holds the keys of by_config, and
+    maic_k_summary.json records the same kernel; otherwise it is ignored, and the files
+    are written afresh."""
     names = (BY_CELL, BY_CONFIG, DRAWS, SUMMARY)
     if not all((out / n).is_file() for n in names):
         return None

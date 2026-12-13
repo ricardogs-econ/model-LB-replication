@@ -1,23 +1,26 @@
-"""The rule comparison of Section 4.2: following the surface against -7, whole grid.
+"""The rule comparison of Section 4.3 for MZ_t: detrending at the tangency point (the
+configuration's own, or the cell mean of Table 1) against detrending at -7, on the 88
+configurations of Section 4.3.
 
-Objects: the comparison of Section 4.2 (sec:rule) on the configurations of Table 1
-(tab:cbar), with the critical-value convention of Table 2 (tab:cv) (reference files under
-reference/calibration/rule_comparison/).
+Objects: the comparison for MZ_t of Section 4.3 on the configurations of
+Table 1, with the difference-based s^2_Delta of Section 2 (reference files
+under reference/calibration/rule_comparison/). Its numbers are printed in Section 4.3
+and in Section S3.4 of the supplement (the paragraph on MZ_t).
 
 Statistic: feasible MZ_t, GLS-detrended at the node cbar, difference-based s^2
-(the kernel's code 0 -- tab:cv's arm: s^2 = sum (Delta ytilde)^2 / (T - 1)),
+(the kernel's code 0: s^2_Delta = sum (Delta ytilde)^2 / (T - 1)),
 each node against the 5% critical value of its OWN finite-sample null on the
 same draws. DGP i.i.d. Gaussian, u_0 = 0, break magnitudes zero (invariance).
 The engine is exact-linear and matrix-valued (Dmat, Lmat and mzt below; the
 detrender with the break POSITIONS given); the agreement check engine_agreement
 compares it with the kernel's mstats_nb(code 0) draw for draw.
 
-Configurations: the 43 (m, T) cells of Table 1 x {lambda_j = j/(m+1); lambda_ext =
+Configurations: the 48 (m, T) cells of Table 1 x {lambda_j = j/(m+1); lambda_ext =
 argmax_lambda |cbar_half(m, T, lambda) + 7| on the exact surface}; one for
 m = 0. Nodes: -7, cbar_half(config) exact (from the surface; if the equispaced
 configuration is not on the surface grid its cbar_half is computed here with
 envelope_exact.py, column cbar_half_source), and cbarbar_half(m, T), the cell mean that
-tab:cbar prints. Alternatives c in {-5, -10, -15, -20} and their simple mean
+Panel A of Table 1 prints. Alternatives c in {-5, -10, -15, -20} and their simple mean
 W4. R = 200,000, CRN across nodes; the null and each alternative draw on
 their own streams (seed + p * 10^9).
 
@@ -28,14 +31,11 @@ Classification: Delta_X(c) = Pi(-7; c) - Pi(X; c), X in {cbar_half(config),
 cbarbar_half(m,T)}. In W4 each configuration is "-7 better" (z > 2),
 "indistinguishable" (|z| <= 2) or "X better" (z < -2) (column classification of
 rule_configs.csv).
-Fixed-index grid: at (2,60), equispaced, the grid G = {-2.0, -2.5, ..., -12.0} u
-{-13.5, -21.7} u {cbar_half}; at c = -10, the argmax, the distance of -7 to the
-max, and the ratios (max - Pi(-13.5))/(max - Pi(-7)) and
-(max - Pi(-21.7))/(max - Pi(-7)) (rule_fixed_index.csv, read by fixed_index.py).
 
 AGREEMENT CHECKS (first; a failure stops the run): engine_agreement (the engine is
-kernel code 0, draw for draw, on 200 draws); power_agreement (Pi(-7; c = -10) at
-(2,60), lambda = (1/3, 2/3), within 2 se of the reference overdetrend_power.json).
+kernel code 0, draw for draw, on 67 draws at each of three designs); power_agreement
+(Pi(-7; c = -10) at (2,60), lambda = (1/3, 2/3), within 2 se of the reference
+overdetrend_power.json).
 
 Resumable: each configuration's summary is written to --state-dir as it
 finishes and reused on restart if its meta matches.
@@ -82,13 +82,11 @@ BLOCKS = (8, 20)
 SEED = 20260925
 STRIDE = 10**9
 SURFACE = paths.reference_dir("critical_values") / "cbar_surface_exact" / "cbar_surface_exact.csv"
-SURFACE_SHA256 = "d020889e7a0e5a7756e4bee458b2e51e9b985bb204cdf75c0f18d17d3541d6dc"
+SURFACE_SHA256 = "6026a04096e2f447f8f56485b6c60741e5ff6786a51cf3c54bef3d8febd7d85b"
 OD_POWER = paths.resolve("overdetrend_power")
-FIXED_INDEX_CELLS = ((2, 60),)
-GRID_G = tuple(np.round(np.arange(-2.0, -12.0 - 1e-9, -0.5), 2)) + (-13.5, -21.7)
 N_SAME = 200
 # the outputs compared with their reference file in reference/ after --part all
-REFERENCE_OUTPUTS = ("rule_configs.csv", "rule_fixed_index.csv", "rule_levels.csv")
+REFERENCE_OUTPUTS = ("rule_configs.csv", "rule_levels.csv")
 
 
 # ============================================================ configurations
@@ -97,7 +95,7 @@ def load_surface():
         open(SURFACE, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
     assert sha == SURFACE_SHA256, f"surface sha256 {sha}"
     rows = list(csv.DictReader(open(SURFACE, encoding="utf-8")))
-    assert len({r["config_key"] for r in rows}) == len(rows) == 404
+    assert len({r["config_key"] for r in rows}) == len(rows) == 432
     for r in rows:
         r["T"], r["m"], r["c"] = int(r["T"]), int(r["m"]), float(r["cbar_half_exact"])
         r["lam"] = tuple(float(r[f"lambda{i}"]) for i in range(1, r["m"] + 1))
@@ -108,7 +106,7 @@ def configurations(rows):
     cells = {}
     for r in rows:
         cells.setdefault((r["m"], r["T"]), []).append(r)
-    assert len(cells) == 43
+    assert len(cells) == 48
     cfgs = []
     for (m, T), v in sorted(cells.items()):
         mean = float(np.mean([r["c"] for r in v]))
@@ -118,7 +116,7 @@ def configurations(rows):
         if hit:
             c_eq, src_eq = hit[0]["c"], "surface"
         else:
-            c_eq, src_eq = float(ee.half_power_point(T, lam_eq)[0]), "computed here (envelope_exact)"
+            c_eq, src_eq = float(ee.tangency_point(T, lam_eq)[0]), "computed here (envelope_exact)"
         cfgs.append(dict(m=m, T=T, kind="equispaced", lam=lam_eq, key=k_eq, cbar_half=c_eq,
                          cbar_half_source=src_eq, cbarbar=mean))
         if m >= 1:
@@ -129,10 +127,7 @@ def configurations(rows):
     for c in cfgs:
         c["bp"] = tuple(ee.break_positions(c["T"], c["lam"]))
         c["id"] = f"{c['key']}__{c['kind']}"
-        nodes = [-7.0, c["cbar_half"], c["cbarbar"]]
-        if (c["m"], c["T"]) in FIXED_INDEX_CELLS and c["kind"] == "equispaced":
-            nodes += [x for x in GRID_G if x not in nodes]
-        c["nodes"] = nodes
+        c["nodes"] = [-7.0, c["cbar_half"], c["cbarbar"]]
         c["seed"] = (SEED + 1000003 * c["T"]
                      + zlib.crc32(c["id"].encode("utf-8")) % 10**6) % (2**63 - 1)
     ids = [c["id"] for c in cfgs]
@@ -161,12 +156,12 @@ def Lmat(T: int, c: float) -> np.ndarray:
 
 
 def mzt(Ytil: np.ndarray, T: int) -> np.ndarray:
-    """Demeaned MZ_t for each column of the detrended-level array (T x N).
+    """MZ_t in its no-trend (p = 0) form for each column of the GLS-detrended array (T x N).
 
     MZ_t = MZ_alpha * MSB, with
         MZ_alpha = (T^{-1} yt_T^2 - s^2) / (2 T^{-2} sum_{t=1}^{T} yt_{t-1}^2)
         MSB      = ( T^{-2} sum yt_{t-1}^2 / s^2 )^{1/2}
-        s^2      = (T-1)^{-1} sum_{t=2}^{T} (yt_t - yt_{t-1})^2   [k = 0]
+        s^2      = (T-1)^{-1} sum_{t=2}^{T} (yt_t - yt_{t-1})^2   [s^2_Delta, kernel code 0]
     """
     ss = np.sum(Ytil * Ytil, axis=0)
     yT2 = Ytil[-1] ** 2
@@ -197,7 +192,8 @@ def detrender_bp(T, bp, cbar):
 
 def simulate(T, bp, nodes, seed, nrep=R, chunk=CHUNK):
     """null and each alternative on its own stream seed + p * 10^9; within a
-    pass, chunks of E (T x n) as run_cell draws them; CRN across nodes."""
+    pass, the innovations are drawn in chunks (a T x n array each, n <= chunk); CRN
+    across nodes."""
     Ms = [detrender_bp(T, bp, cb) for cb in nodes]
     out = {}
     for p, c in enumerate((0.0,) + ALTS):
@@ -326,28 +322,6 @@ def read_all(cfgs, S):
     return rows
 
 
-def fixed_index_rows(cfgs, S):
-    out = []
-    for (m, T) in FIXED_INDEX_CELLS:
-        c = next(x for x in cfgs if (x["m"], x["T"], x["kind"]) == (m, T, "equispaced"))
-        s = S[c["id"]]
-        nodes = s["nodes"]
-        G = [j for j, x in enumerate(nodes) if x in GRID_G or j in (0, 1)]
-        for i, a in enumerate(ALTS):
-            if a != -10.0:
-                continue
-            pw = s["power"][i]
-            jmax = max(G, key=lambda j: pw[j])
-            row = dict(m=m, T=T, c=a, argmax_cbar=nodes[jmax], power_max=pw[jmax],
-                       power_minus7=pw[0], dist_minus7_to_max=pw[jmax] - pw[0])
-            j135, j217 = nodes.index(-13.5), nodes.index(-21.7)
-            den = pw[jmax] - pw[0]
-            row.update(ratio_135=(pw[jmax] - pw[j135]) / den if den > 0 else "",
-                       ratio_217=(pw[jmax] - pw[j217]) / den if den > 0 else "")
-            out.append(row)
-    return out
-
-
 # ================================================================== output
 def _wcsv(path, rows):
     cols = []
@@ -409,8 +383,7 @@ def main(argv=None):
            "command": command_line(sys.argv[1:] if argv is None else argv),
            "R": R, "chunk": CHUNK, "alts": ALTS, "blocks": BLOCKS, "seed": SEED,
            "stride": STRIDE, "n_configs": len(cfgs),
-           "fixed_index_cells": FIXED_INDEX_CELLS,
-           "fixed_index_grid": GRID_G, "configs": configs, "envelope": ee.conventions(),
+           "configs": configs, "envelope": ee.conventions(),
            "python": sys.version.split()[0], "numpy": np.__version__,
            "sources": {p: _sha(os.path.join(_REPO, p)) for p in sources},
            "inputs": {"surface": _sha(SURFACE), "overdetrend_power": _sha(OD_POWER)}}
@@ -459,16 +432,14 @@ def main(argv=None):
 
     rows = read_all(cfgs, S)
     _wcsv(out / "rule_configs.csv", rows)
-    _wcsv(out / "rule_fixed_index.csv", fixed_index_rows(cfgs, S))
     lv = []
     for c in cfgs:
         s = S[c["id"]]
         for j, x in enumerate(s["nodes"]):
             for i, alt in enumerate(ALTS):
                 lv.append(dict(config=c["id"], m=c["m"], T=c["T"], kind=c["kind"],
-                               node_index=j, node_role=(["-7", "cbar_half(config)",
-                                                         "cbarbar_half(m,T)"][j] if j < 3
-                                                        else "fixed-index grid"),
+                               node_index=j, node_role=["-7", "cbar_half(config)",
+                                                        "cbarbar_half(m,T)"][j],
                                node=x, c=alt, cv=s["cv"][j], power=s["power"][i][j],
                                se_power=s["se_power"][i][j]))
     ks = [(r["config"], r["node_index"], r["c"]) for r in lv]

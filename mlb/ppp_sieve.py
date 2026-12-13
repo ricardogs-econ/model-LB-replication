@@ -1,4 +1,4 @@
-"""The level-break residual, the sieve and the AR in levels of the PPP application.
+"""The level-shift residual, the sieve and the AR in levels of the PPP application.
 
 Conventions:
 
@@ -6,8 +6,14 @@ Conventions:
     predominantly post-event year and break_pos_j = tau_j - 1973 is the number of
     pre-break observations. In 0-based time t0 = year - 1973,
     DU_jt = 1{t0 >= break_pos_j}: the convention of the kernel's build_z_nb;
-  * LB residual u_hat: OLS of q on Z;
-  * sieve order p_hat: BIC in the ADF regression of Delta u on
+  * LB residual u_hat: OLS of q on Z (the half-lives' AR in levels and the CD on Delta u_hat
+    use it);
+  * the series detrended under the null u_tilde (null_residual): GLS of q on Z at
+    a-bar = 1, so u_tilde_0 = 0 and Delta u_tilde = Delta q with the break-date
+    increments set to zero; step 2 of the sieve procedure fits the sieve to it (version
+    3.0.0 fitted it to u_hat, whose differences carry, under a unit root, one increment
+    of order T^(1/2) at each break date);
+  * sieve order p_hat: BIC in the ADF regression of Delta u (u = u_tilde) on
     (1, u_{t-1}, Delta u_{t-1..t-p}), p = 0, ..., K_MAX_BIC = 10, on the common sample
     t = K_MAX_BIC + 1, ..., T - 1 (0-based), so that every order is fitted on the same
     observations;
@@ -18,10 +24,11 @@ Conventions:
   * the AR in levels: AR(p + 1) of y on a constant,
     y_t = c + sum_{j=1}^{p+1} a_j y_{t-j} + e_t; alpha = sum_j a_j is the sum of the
     autoregressive coefficients (= 1 + the coefficient on y_{t-1} of the ADF form with p
-    lagged differences). The half-life producer and the test use the same AR.
+    lagged differences). mlb/ppp_half_lives.py checks its least-squares alpha against
+    ar_levels.
 
-Replacing q by -q flips u_hat and the ADF regressors (the intercept's coefficient flips
-with them) and leaves the BIC, phi_hat and alpha unchanged, so no result depends on the
+Replacing q by -q flips u_hat, u_tilde and the ADF regressors (the intercept's coefficient
+flips with them) and leaves the BIC, phi_hat and alpha unchanged, so no result depends on the
 sign of q.
 """
 import numpy as np
@@ -39,11 +46,36 @@ def lb_design(T, break_pos):
 
 
 def lb_residual(q, break_pos):
-    """u_hat: the OLS residual of q on the level-break design."""
+    """u_hat: the OLS residual of q on the level-shift design."""
     q = np.asarray(q, dtype=float)
     Z = lb_design(len(q), break_pos)
     b, *_ = np.linalg.lstsq(Z, q, rcond=None)
     return q - Z @ b
+
+
+def null_residual(q, break_pos):
+    """u_tilde: q detrended under the null, the residual of the GLS regression of q on
+    Z = (1, DU_1, ..., DU_m) at a-bar = 1 (c-bar = 0), the regression whose sum of
+    squared residuals is S(1) in P_T.
+
+    At a-bar = 1 the quasi-differenced constant is an impulse at the first observation
+    and each quasi-differenced level dummy an impulse at its break date, so exactly:
+    u_tilde_0 = 0; Delta u_tilde_t = Delta q_t at every date that is not a break date;
+    Delta u_tilde_t = 0 at each break date (t0 = break_pos_j, the first observation of
+    a new regime). Computed from the differences, without the 1e-10 ridge of the
+    kernel's glsd_nb (which it equals to that ridge).
+
+    Step 2 of the sieve fits bic_order, sieve_phi, sieve_fit and gs_order to it. It is
+    invariant to the level and to the shifts; with no break it is q - q_0, which differs
+    from lb_residual by a constant that the ADF regression's intercept absorbs.
+    """
+    q = np.asarray(q, dtype=float)
+    T = len(q)
+    lb_design(T, break_pos)                          # validates the break positions
+    d = np.diff(q)                                   # d[t - 1] = q[t] - q[t - 1]
+    for b in break_pos:
+        d[int(b) - 1] = 0.0
+    return np.concatenate(([0.0], np.cumsum(d)))
 
 
 def adf_regression(u, p, first):
@@ -131,7 +163,7 @@ def sieve_fit(u, p, first_year=1973):
     Returns a dict: phi (= sieve_phi(u, p), the same lstsq), V = s^2 (X'X)^-1 on the
     phi block with s^2 = SSR / (n - k), k = p + 2 (dof correction), e (the residual
     of the unrestricted ADF regression) and e_years (first_year + t), sum_phi, flag09
-    (sum_phi >= 0.9, the registered flag), max_root (companion) and stationary
+    (sum_phi >= 0.9), max_root (companion) and stationary
     (max_root < 1).
     """
     y, X = adf_regression(u, p, p + 1)
@@ -238,11 +270,12 @@ RHO_ROOT_TOL = 1e-9  # a bracket is a root only if |HL - h| <= this at brentq's 
 
 
 def rho_irf(h, phi):
-    """Sensitivity (a): the rho in (-1, 1) at which the IRF half-life of
-    (1 - rho L) Phi(L) equals h. The IRF half-life is scanned on rho = -1 + k 0.001,
-    k = 1..1999; every sign change of HL - h between two finite values is refined by
-    brentq (xtol 1e-12) and kept only if |HL - h| <= 1e-9 there (a jump of the first
-    passage is not a root). Returns the kept root nearest alpha_h, or None."""
+    """The impulse-response metric of the band (Section S4.3 of the supplement): the
+    rho in (-1, 1) at which the IRF half-life of (1 - rho L) Phi(L) equals h. The IRF
+    half-life is scanned on rho = -1 + k 0.001, k = 1..1999; every sign change of
+    HL - h between two finite values is refined by brentq (xtol 1e-12) and kept only
+    if |HL - h| <= 1e-9 there (a jump of the first passage is not a root). Returns the
+    kept root nearest alpha_h, or None."""
     from scipy.optimize import brentq
 
     def g(r):

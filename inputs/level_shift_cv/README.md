@@ -3,8 +3,7 @@
 The eight tables in this folder hold asymptotic critical values and kappa constants of
 the tests for multiple level shifts of Carrion-i-Silvestre and Gadea (2023), computed by
 those authors. They are read by `mlb/level_shifts.py`, which
-`mlb/robust_level_shift.py` runs for Section S5.6 of the supplement
-(`ssub:app-robust`).
+`mlb/robust_level_shift.py` runs for Section S4.5 of the supplement.
 
 ## Provenance
 

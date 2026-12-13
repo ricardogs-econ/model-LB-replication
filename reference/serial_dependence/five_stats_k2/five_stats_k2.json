@@ -1,0 +1,36 @@
+{
+ "fingerprint": "8b3eb2ee78c0f7d9",
+ "R": 250000,
+ "n_designs": 57,
+ "n_cells": 684,
+ "positions": {
+  "general_seeds": [
+   [
+    12000,
+    12683
+   ]
+  ]
+ },
+ "inputs": {
+  "reference/serial_dependence/five_stats_mc/five_stats_mc_cv.csv": "2820644553ec0ea08a34b6b7ab059f6bae4e619fd8dd70239fe6f13a182ebbd0",
+  "reference/serial_dependence/five_stats_mc/five_stats_mc.csv": "f580d7da8dc0356281dd6cf5ebffd114f96721d73fa285ba3190e29c30f25cde",
+  "reference/serial_dependence/five_stats_mc/five_stats_mc.json": "a39df8057776808a659dc13aa1750a439d06edc5f2ca8e0a3a2bda44770239dc"
+ },
+ "max_abs_z_five_stats_mc": 2.6702308898312026,
+ "max_abs_z": 2.885566731171019,
+ "max_abs_z_at": {
+  "design": "T50_m3_0.150_0.350_0.650",
+  "statistic": "pt",
+  "c": -15.0,
+  "source": "K2",
+  "n": 250000,
+  "exact": 0.6135901170409911,
+  "exact_abs_err_P": 5.072481818721584e-12,
+  "simulated": 0.61078,
+  "simulated_se": 0.0009751467409574827,
+  "se_at_exact": 0.0009738527307773264,
+  "z": -2.885566731171019
+ },
+ "read_from_checkpoints": 0,
+ "wall_seconds": 8395.124413728714
+}

@@ -1,8 +1,10 @@
-"""The null quantile of MZ_t with the true long-run variance (article section 4.3).
+"""The null quantile of MZ_t with the true long-run variance (Section 4.2 of the
+article, footnote; Section S3.5 of the supplement).
 
-The footnote on the value -1.98 of section 4.3 reads: simulating the null at
-T = 9,600 with the true long-run variance gives -1.94 to -1.95 across m <= 3
-(standard errors 0.004). This producer computes that simulation.
+A footnote of Section 4.2 on the value -1.98 says that simulating the null at
+T = 9,600 with the true long-run variance gives -1.94 to -1.95 across m <= 3;
+Section S3.5 of the supplement prints the four quantiles (-1.943, -1.942, -1.946,
+-1.945; standard errors of at most 0.0045). This module computes that simulation.
 
 Design: Model LB under the null, m in {0, 1, 2, 3} level shifts at
 lambda_j = j / (m + 1), i.i.d. N(0, 1) innovations, u_0 = 0, GLS detrending at

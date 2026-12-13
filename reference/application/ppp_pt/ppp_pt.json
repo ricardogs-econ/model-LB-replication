@@ -1,0 +1,21 @@
+{
+ "fingerprint": "b736faec310e1375",
+ "items": 106,
+ "chunks_read_from_checkpoints": 0,
+ "reproduction": {
+  "fields_compared": 2064,
+  "differences": 0,
+  "list": [],
+  "files": {
+   "ppp_null": "0650a82ba46c75b7eff36212f973f1c427ae8faea188f76528985b1643d7287a",
+   "ppp_berger_boos_summary": "31c9a657030ddbb9075082e25b8b4cc52c6e9622eec48ac27a150a4dd77f40f9",
+   "ppp_sets": "56d19d8ff5f190464f360a65a27149b34ea464bddf0d15716c830280e954afd0"
+  },
+  "ppp_sets_fields_compared": 765
+ },
+ "n_cells": 33,
+ "n_set_rows": 45,
+ "n_disagreements": 7,
+ "cv_pt_asymptotic": 3.26,
+ "wall_seconds": 576.9235343933105
+}

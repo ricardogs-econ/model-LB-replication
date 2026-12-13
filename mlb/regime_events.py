@@ -7,7 +7,7 @@ checked (--check). tau is never typed.
 
 The date is the day the change took effect (for a G-5/G-7 communique, its date); when
 the announcement came on an earlier day, the event text gives it. Every row of a design
-set gives the same tau under either day, and the rows of S1 and S5 the same event year.
+set gives the same tau under either day, and the rows of S4 the same event year.
 
 The inclusion rule E. An event counts if and only if
   E1  it is an official announcement of the currency's monetary authority or government,
@@ -38,16 +38,18 @@ remains. An event with tau <= 1973 or tau > 2024 is outside the sample.
 Design sets (a row lists its sets in the 'sets' column, ';'-separated; its tau column is
 always the main rule's):
   E   float adoptions and the Plaza (rule E), tau by the date rule;
-  S1  the dummy in the event year (tau = Y) for: AUD at its float (1983); the Plaza
-      (1985) for CAD, CHF, GBP, JPY, NOK, NZD and SEK; the 1992 exits of GBP, NOK and
-      SEK; no DKK design;
-  S2  E plus five entries: sterling into the ERM (8 Oct 1990), the krone's ECU link
-      (22 Oct 1990), the krona's ECU peg (17 May 1991), the CHF floor (6 Sep 2011), the
-      krone into ERM II (1 Jan 1999);
-  S3  E plus seven realignments within a peg: SEK 1977, 1981 and 1982; NOK 1986;
-      AUD 1976; NZD 1975 and 1984;
-  S4  the Plaza alone;
-  S5  E with the dummy in the event year (tau = Y).
+  S1  E plus every announced entry into, or switch between, a peg (fixed, basket or
+      crawling), a band (snake, ERM, ERM II) or a floor, with tau > 1973: AUD 1974 and
+      1976; CHF 1978 (the DM floor) and 2011 (the euro floor); DKK 1979 (snake to the
+      ERM) and 1999 (ERM II); GBP 1990 (the ERM); NOK 1978 (snake to a basket) and 1990
+      (the ECU link); NZD 1973 (USD to a basket; tau 1974, removed by the merging rule:
+      it leaves a one-observation regime at the start of the sample), 1979 and 1982; SEK
+      1977 (snake to a basket) and 1991 (the ECU peg);
+  S2  E plus every parity realignment of at least 10% within a peg, alone or with a
+      switch, with tau > 1973: AUD 1974, 1976 and 1983; NOK 1986; NZD 1973 (tau 1974,
+      removed in the same way), 1975 and 1984; SEK 1977, 1981 and 1982;
+  S3  the Plaza alone;
+  S4  E with the dummy in the event year (tau = Y).
 A row whose currency is ALL is a statement or act that applies to every currency; such
 rows are all excluded and belong to no set.
 
@@ -62,8 +64,8 @@ import os
 import sys
 
 WINDOW_START, WINDOW_END = 1973, 2024
-SETS = ("E", "S1", "S2", "S3", "S4", "S5")
-EVENT_YEAR_SETS = ("S1", "S5")  # the sets whose dummy is on in the event year
+SETS = ("E", "S1", "S2", "S3", "S4")
+EVENT_YEAR_SETS = ("S4",)  # the set whose dummy is on in the event year
 ALL = "ALL"
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVENTS = os.path.join(_ROOT, "inputs", "regime_events.csv")
@@ -80,7 +82,7 @@ def fraction_after(date):
 
 def tau_of(date, always_event_year=False):
     """First predominantly post-event year (tau = Y if f >= 1/2, else Y + 1); Y itself
-    for S1 and S5."""
+    for S4."""
     y = datetime.date.fromisoformat(date).year
     if always_event_year:
         return y
@@ -139,7 +141,7 @@ def configuration(rows, currency, design_set):
     """(tau list, break_pos list, merge log, the rows used) of one currency under one
     design set.
 
-    An empty tau list means the set has no event for the currency (S1 for DKK).
+    An empty tau list means the set has no event for the currency.
     """
     assert design_set in SETS, design_set
     use = [r for r in rows if r["currency"] == currency and design_set in sets_of(r)]
@@ -174,11 +176,11 @@ def integrity(rows):
             bad.append(f"{key}: included = Y exactly for the rows of E")
         if (r["included"] == "Y") == bool(r["exclusion_reason"].strip()):
             bad.append(f"{key}: an exclusion reason exactly for the excluded rows")
-        if ("E" in s) != ("S5" in s) or ("E" in s and not {"S2", "S3"} <= set(s)):
-            bad.append(f"{key}: the rows of S5 are the rows of E, "
-                       "which are also in S2 and S3")
-        if ("S4" in s) != (r["included"] == "Y" and "E2(ii)" in r["clause"]):
-            bad.append(f"{key}: the rows of S4 are the included E2(ii) rows "
+        if ("E" in s) != ("S4" in s) or ("E" in s and not {"S1", "S2"} <= set(s)):
+            bad.append(f"{key}: the rows of S4 are the rows of E, "
+                       "which are also in the sensitivity designs S1 and S2")
+        if ("S3" in s) != (r["included"] == "Y" and "E2(ii)" in r["clause"]):
+            bad.append(f"{key}: the rows of S3 are the included E2(ii) rows "
                        "(the Plaza)")
         if r["currency"] == ALL and s:
             bad.append(f"{key}: an ALL row belongs to no set")

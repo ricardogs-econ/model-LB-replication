@@ -1,4 +1,4 @@
-"""The admissible universe of the PPP application: the conditions C0-C6 over the BIS
+"""The admissible universe of the PPP application: the conditions C1-C6 over the BIS
 annual USD series.
 
 Data building: this module needs the raw downloads of build_ppp_panel (BIS WS_XRU,
@@ -6,22 +6,22 @@ WDI FP.CPI.TOTL), and neither the quick nor the full mode runs it. The three fil
 writes (under output/, see --out-dir) ship in inputs/ppp_sweep/.
 
 A series (reference area, currency) belongs to the universe if and only if it meets
-C0-C6 (window 1973-2024, T = 52):
+C1-C6 (window 1973-2024, T = 52):
 
-  C0  industrialized at the start of the window: an OECD member by 31 December 1973
+  C1  industrialized at the start of the window: an OECD member by 31 December 1973
       (inputs/oecd_1973.csv, the date the Convention entered into force for it; the
       deposit dates give the same members), the numeraire (USD) excluded;
-  C1  own currency, observed continuously in 1973-2024:
-        C1a  the reference area issues the currency (ISO 4217: area == the currency
+  C2  own currency, observed continuously in 1973-2024:
+        C2a  the reference area issues the currency (ISO 4217: area == the currency
              code's first two letters), one currency code in the window, X in every
              year, not the euro;
-        C1b  not a hard peg: sd(d ln X) >= 0.005 and at most half of the years with
+        C2b  not a hard peg: sd(d ln X) >= 0.005 and at most half of the years with
              |d ln X| < 1e-6;
   C3  annual CPI inflation always below 30% (the maximum over the years with CPI in t
       and t - 1);
-  C5  at least one datable event under rule E (inputs/regime_events.csv); evaluated for
-      the series that pass C0, C1 and C3 (blank otherwise);
-  C4  the unconditional variance of Delta q is stable: kappa2 of Sansó, Aragó and
+  C4  at least one datable event under rule E (inputs/regime_events.csv); evaluated for
+      the series that pass C1, C2 and C3 (blank otherwise);
+  C5  the unconditional variance of Delta q is stable: kappa2 of Sansó, Aragó and
       Carrion-i-Silvestre (2004) applied to eps_hat, the OLS residual of Delta q_t on a
       constant and the impulses 1{t = tau_j} at the event dates of rule E (the level
       shifts of the breaks are outliers in Delta q, not variance breaks); rejects at 5%
@@ -36,17 +36,20 @@ C0-C6 (window 1973-2024, T = 52):
       a test of the stated level at T = 51). The verdict is that rule; the p-value,
       #{draws >= W} / R from the same draws, agrees with it and is reported with its
       Monte Carlo se; the chi2(m) p-value is reported, and it defines the descriptive
-      "as registered" block below.
+      counterfactual below.
 
-The attrition is reported in the order BIS -> C0 -> C1 -> C3 -> C5 -> C4 -> C6, at 5%,
-with two sensitivities: C4 and C6 at 1%, and the universe without C6. funnel.txt also
-carries a descriptive counterfactual, the rule as registered before its correction:
-C6 with the asymptotic chi2(m) reference at 5% (a currency fails iff its chi2(m)
-p-value is not finite or below 0.05); no simulation uses that universe. C2 (T >= 45) is
-not a condition: C1 implies it for X. C4 and C6 are computed on
-q_t = ln X_t + ln P_US,t - ln P_t (build_ppp_panel) for the series that pass C0, C1, C3
-and C5 and have X and both CPIs in every year of the window (q_complete); a series
-without a complete q could not be tested and fails C4.
+The attrition is reported in the order BIS -> C1 -> C2 -> C3 -> C4 -> C5 -> C6, at 5%,
+with two sensitivities: C5 and C6 at 1%, and the universe without C6. funnel.txt also
+carries a descriptive counterfactual, the universe under the asymptotic reference of
+Section S4.1 of the supplement: C6 with the asymptotic chi2(m) reference at 5% (a currency
+fails iff its chi2(m) p-value is not finite or below 0.05); no simulation uses that
+universe. C5 and C6 are computed on
+q_t = ln X_t + ln P_US,t - ln P_t (build_ppp_panel) for the series that pass C1, C2, C3
+and C4 and have X and both CPIs in every year of the window (q_complete); a series
+without a complete q could not be tested and fails C5.
+
+The labels C1-C6 and their order are those of Section S4.1 of the supplement (equation
+(S.6)): the output files, their columns and funnel.txt use them.
 
 kappa2 (Sansó et al. 2004): with C_k = sum_{t<=k} eps_t^2 and sigma2 = C_T / T,
     kappa2 = max_k |C_k - (k/T) C_T| / sqrt(T omega4),
@@ -57,7 +60,7 @@ v_t v_{t-l}, the lag m = floor(S) chosen by the automatic procedure of Newey and
 s1 = 2 sum_{j<=n} j g_j, gamma = 1.1447 ((s1/s0)^2)^(1/3), S = gamma T^(1/3); if
 s0 <= 0, m = n. C6's covariance uses the same Bartlett window with its fixed lag.
 
-The candidates of C4 and C6, with their statistics and the thresholds, are written to
+The candidates of C5 and C6, with their statistics and the thresholds, are written to
 candidates.csv, and sweep.manifest.json records the sha256 of the three outputs, of the
 inputs they rest on and of the raw files, with the thresholds.
 
@@ -91,10 +94,10 @@ WINDOW_START, WINDOW_END = 1973, 2024
 W = WINDOW_END - WINDOW_START + 1  # 52
 NUMERAIRE = "US"
 OECD_CUTOFF = "1973-12-31"
-PEG_SD_MIN = 0.005  # C1b
-PEG_ZERO_MAX = 0.50  # C1b
+PEG_SD_MIN = 0.005  # C2b
+PEG_ZERO_MAX = 0.50  # C2b
 INFL_CEIL = 0.30  # C3
-# C4: quantiles of sup|Brownian bridge| (see kolmogorov_quantile)
+# C5: quantiles of sup|Brownian bridge| (see kolmogorov_quantile)
 KAPPA2_CV = {0.05: 1.358, 0.01: 1.628}
 LEVELS = (0.05, 0.01)
 OECD = os.path.join(_ROOT, "inputs", "oecd_1973.csv")
@@ -102,7 +105,10 @@ C6_CV = str(paths.resolve("c6_critical_values"))
 SHIPPED_DIR = os.path.join(_ROOT, "inputs", "ppp_sweep")  # read, never written
 OUT_DIR = os.path.join(_ROOT, "output", "replicate", "steps", "admissible_universe")
 OUTPUTS = ("sweep_gates.csv", "funnel.txt", "candidates.csv")
-CONDITIONS = ["C0", "C1", "C3", "C5", "C4", "C6"]
+CONDITIONS = ["C1", "C2", "C3", "C4", "C5", "C6"]
+# the block of funnel.txt that holds the counterfactual of Section S4.1
+COUNTERFACTUAL = ("C6 against the asymptotic \u03c7\u00b2(m) reference, 5% (the counterfactual "
+                  "of Section S4.1; no simulation uses this universe)")
 
 
 # --------------------------------------------------------------------------- statistics
@@ -153,7 +159,7 @@ def kappa2(eps):
     S = nw1994_bandwidth(v)
     m = int(math.floor(S))
     om4 = bartlett_lrv(v, m)
-    if om4 <= 0.0:  # eps^2 constant: untestable (fails C4)
+    if om4 <= 0.0:  # eps^2 constant: untestable (fails C5)
         return float("nan"), S, m, om4
     return (float(np.max(np.abs(C - (k / T) * C[-1])) / math.sqrt(T * om4)), S, m,
             om4)
@@ -209,23 +215,23 @@ def load_oecd(path=OECD):
 
 
 def triage(bis, iso2, cur):
-    """C1 (C1a and C1b) of one BIS series."""
+    """C2 (C2a and C2b) of one BIS series."""
     xr = bis[(iso2, cur)]
     yrs = [y for y in range(WINDOW_START, WINDOW_END + 1) if y in xr]
     codes = {c for (a, c), s in bis.items()
              if a == iso2 and any(WINDOW_START <= y <= WINDOW_END for y in s)}
     rec = dict(n_xr=len(yrs), issuer=int(iso2 == cur[:2]))
-    rec["C1a"] = int(len(yrs) == W and len(codes) == 1 and rec["issuer"] == 1
+    rec["C2a"] = int(len(yrs) == W and len(codes) == 1 and rec["issuer"] == 1
                      and cur != "EUR")
     if len(yrs) >= 10:
         dlx = np.diff(np.log([xr[y] for y in yrs]))
         rec["peg_sd"] = float(np.std(dlx, ddof=1))
         rec["peg_zero_share"] = float(np.mean(np.abs(dlx) < 1e-6))
-        rec["C1b"] = int(rec["peg_sd"] >= PEG_SD_MIN
+        rec["C2b"] = int(rec["peg_sd"] >= PEG_SD_MIN
                          and rec["peg_zero_share"] <= PEG_ZERO_MAX)
     else:
-        rec.update(peg_sd=float("nan"), peg_zero_share=float("nan"), C1b=0)
-    rec["C1"] = int(rec["C1a"] and rec["C1b"])
+        rec.update(peg_sd=float("nan"), peg_zero_share=float("nan"), C2b=0)
+    rec["C2"] = int(rec["C2a"] and rec["C2b"])
     return rec
 
 
@@ -266,7 +272,7 @@ def sweep(bis, cpi, oecd, events, c6_cv=None):
     for (iso2, cur) in sorted(bis):
         if not any(WINDOW_START <= y <= WINDOW_END for y in bis[(iso2, cur)]):
             continue
-        rec = dict(iso2=iso2, currency=cur, C0=int(iso2 in oecd))
+        rec = dict(iso2=iso2, currency=cur, C1=int(iso2 in oecd))
         rec.update(triage(bis, iso2, cur))
         c = cpi.get(iso2, {})
         rec["max_infl"] = max_inflation(bis[(iso2, cur)], c, us)
@@ -274,13 +280,13 @@ def sweep(bis, cpi, oecd, events, c6_cv=None):
         full = all(y in bis[(iso2, cur)] and y in c and y in us
                    for y in range(WINDOW_START, WINDOW_END + 1))
         rec["q_complete"] = int(full)
-        if not (rec["C0"] and rec["C1"] and rec["C3"]):
-            out.append(rec)  # C5, C4 and C6 not reached
+        if not (rec["C1"] and rec["C2"] and rec["C3"]):
+            out.append(rec)  # C4, C5 and C6 not reached
             continue
         taus = R.configuration(ev_rows, cur, "E")[0] if cur in ev_currencies else []
         rec["events_E"] = ";".join(str(t) for t in taus)
-        rec["C5"] = int(len(taus) >= 1)
-        if rec["C5"] and full:
+        rec["C4"] = int(len(taus) >= 1)
+        if rec["C4"] and full:
             q = {y: math.log(bis[(iso2, cur)][y]) + math.log(us[y]) - math.log(c[y])
                  for y in range(WINDOW_START, WINDOW_END + 1)}
             rec.update(gate_statistics(q, taus))
@@ -293,38 +299,38 @@ def sweep(bis, cpi, oecd, events, c6_cv=None):
             for a in LEVELS:
                 tag = f"{int(round(100 * a))}"
                 rec[f"c6_cv_{tag}"] = float(cv[f"cv_{tag}"])
-                rec[f"C4_{tag}"] = int(rec["kappa2"] <= KAPPA2_CV[a])
+                rec[f"C5_{tag}"] = int(rec["kappa2"] <= KAPPA2_CV[a])
                 rec[f"C6_{tag}"] = int(rec["c6_wald"] <= rec[f"c6_cv_{tag}"])
         out.append(rec)
     return out
 
 
-COLUMNS = ["iso2", "currency", "C0", "n_xr", "issuer", "C1a", "peg_sd",
-           "peg_zero_share", "C1b", "C1", "max_infl", "C3", "q_complete", "events_E",
-           "C5", "T_dq", "kappa2", "nw_bandwidth", "nw_lag", "omega4", "C4_5", "C4_1",
+COLUMNS = ["iso2", "currency", "C1", "n_xr", "issuer", "C2a", "peg_sd",
+           "peg_zero_share", "C2b", "C2", "max_infl", "C3", "q_complete", "events_E",
+           "C4", "T_dq", "kappa2", "nw_bandwidth", "nw_lag", "omega4", "C5_5", "C5_1",
            "c6_wald", "c6_df", "c6_cv_5", "c6_cv_1", "c6_p", "c6_p_se", "c6_p_chi2",
            "C6_5", "C6_1"]
 CANDIDATE_COLUMNS = ["currency", "iso2", "events_E", "c6_df", "kappa2", "nw_bandwidth",
-              "nw_lag", "c4_cv_5", "c4_cv_1", "C4_5", "C4_1", "c6_wald", "c6_cv_5",
+              "nw_lag", "c5_cv_5", "c5_cv_1", "C5_5", "C5_1", "c6_wald", "c6_cv_5",
               "c6_cv_1", "c6_p", "c6_p_se", "c6_p_chi2", "C6_5", "C6_1"]
 
 
-def funnel(rows, level=0.05, with_c6=True, registered=False):
+def funnel(rows, level=0.05, with_c6=True, first_specified=False):
     """[(condition, survivors, removed)] in the attrition order at one level.
 
-    registered=True replaces C6's simulated critical values by the rule as
-    registered before its correction: the asymptotic chi2(m) reference, a currency
+    first_specified=True replaces C6's simulated critical values by the asymptotic
+    chi2(m) reference (the counterfactual of Section S4.1 of the supplement), a currency
     failing C6 iff its chi2(m) p-value (c6_p_chi2) is not finite or is below the
     level. Descriptive only: nothing downstream uses this universe."""
     tag = f"{int(round(100 * level))}"
-    keys = {"C0": "C0", "C1": "C1", "C3": "C3", "C5": "C5", "C4": f"C4_{tag}",
+    keys = {"C1": "C1", "C2": "C2", "C3": "C3", "C4": "C4", "C5": f"C5_{tag}",
             "C6": f"C6_{tag}"}
     alive = list(rows)
     steps = [("BIS", alive, [])]
     for g in CONDITIONS:
         if g == "C6" and not with_c6:
             continue
-        if g == "C6" and registered:
+        if g == "C6" and first_specified:
             keep = [r for r in alive
                     if math.isfinite(r["c6_p_chi2"]) and r["c6_p_chi2"] >= level]
         else:
@@ -340,14 +346,14 @@ def _fmt(v):
 
 
 def write_candidates(rows, out_dir):
-    """The candidates of C4 and C6 with their statistics."""
+    """The candidates of C5 and C6 with their statistics."""
     cand = [r for r in rows if "kappa2" in r]
     with open(os.path.join(out_dir, "candidates.csv"), "w", encoding="utf-8",
               newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(CANDIDATE_COLUMNS)
         for r in cand:
-            r = dict(r, c4_cv_5=KAPPA2_CV[0.05], c4_cv_1=KAPPA2_CV[0.01])
+            r = dict(r, c5_cv_5=KAPPA2_CV[0.05], c5_cv_1=KAPPA2_CV[0.01])
             w.writerow([_fmt(r[c]) for c in CANDIDATE_COLUMNS])
     return cand
 
@@ -364,8 +370,8 @@ def write_manifest(out_dir, inputs, raw):
         raw={os.path.basename(p): P.sha256(p) for p in raw},
         thresholds=dict(kappa2_5=KAPPA2_CV[0.05], kappa2_1=KAPPA2_CV[0.01],
                         c6="the simulated critical values of the c6 file",
-                        c3_inflation_ceiling=INFL_CEIL, c1b_sd_min=PEG_SD_MIN,
-                        c1b_zero_share_max=PEG_ZERO_MAX, c0_cutoff=OECD_CUTOFF))
+                        c3_inflation_ceiling=INFL_CEIL, c2b_sd_min=PEG_SD_MIN,
+                        c2b_zero_share_max=PEG_ZERO_MAX, c1_cutoff=OECD_CUTOFF))
     with open(os.path.join(out_dir, "sweep.manifest.json"), "w", encoding="utf-8",
               newline="\n") as fh:
         json.dump(man, fh, indent=1)
@@ -383,33 +389,29 @@ def write(rows, out_dir):
     lines = ["BIS annual period-average USD series with an observation in "
              f"{WINDOW_START}-{WINDOW_END}: {len(rows)} "
              f"(area, currency) pairs, {len({r['currency'] for r in rows})} currencies",
-             f"C4 critical values: kappa2 > {KAPPA2_CV[0.05]} (5%), "
+             f"C5 critical values: kappa2 > {KAPPA2_CV[0.05]} (5%), "
              f"> {KAPPA2_CV[0.01]} (1%); "
              f"C6: W against the critical values simulated at T = {W - 1} "
              "on each currency's design "
              f"(reference/application/admission/c6_critical_values.csv); HAC lag "
              f"{hac_lag(W - 1)}"]
-    for label, level, c6, reg in (
+    for label, level, c6, first in (
             ("main: 5%", 0.05, True, False),
-            ("sensitivity: C4 and C6 at 1%", 0.01, True, False),
-            ("sensitivity: without C6 (C4 at 5%)", 0.05, False, False),
-            ("as registered (C6 with the asymptotic chi2(m), 5%)", 0.05, True, True)):
+            ("sensitivity: C5 and C6 at 1%", 0.01, True, False),
+            ("sensitivity: without C6 (C5 at 5%)", 0.05, False, False),
+            (COUNTERFACTUAL, 0.05, True, True)):
         lines.append(f"\n--- attrition, {label} ---")
-        if reg:
-            lines.append("  (descriptive counterfactual: the C6 rule before its "
-                         "correction to simulated critical values; no simulation "
-                         "uses this universe)")
-        for g, keep, removed in funnel(rows, level, c6, reg):
+        for g, keep, removed in funnel(rows, level, c6, first):
             lines.append(f"  {g:4s}: {len(keep):4d}"
                          + (f"  (removed {len(removed)})" if g != "BIS" else ""))
-            if g in ("C5", "C4", "C6") and removed:
+            if g in ("C4", "C5", "C6") and removed:
                 lines.append("        removed: "
                              + ", ".join(
                                  f"{r['currency']} ({r['iso2']}"
                                  + (f"; chi2(m) p {r['c6_p_chi2']!r}"
-                                    if reg and g == "C6" else "") + ")"
+                                    if first and g == "C6" else "") + ")"
                                  for r in removed))
-        final = funnel(rows, level, c6, reg)[-1][1]
+        final = funnel(rows, level, c6, first)[-1][1]
         lines.append("  admitted: " + ", ".join(sorted(r["currency"] for r in final)))
     with open(os.path.join(out_dir, "funnel.txt"), "w", encoding="utf-8",
               newline="\n") as fh:

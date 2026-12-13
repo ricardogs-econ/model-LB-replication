@@ -5,7 +5,8 @@ Pure numpy, self-contained (no kernel import): the exact-linear GLS detrender
 statistic, used by oracle_sigma2_ladder.py and by size_figure.py (CV_ASY). The
 long-run variance is the difference-based one on the GLS-detrended series (the
 paper's convention; Perron & Qu 2007 for the GLS input). The statistics are exactly invariant to the break
-magnitudes theta (supplement S2.1, rem:invariance), so only u is simulated.
+magnitudes theta (the Invariance remark of Section S2.1 of the supplement), so only u is
+simulated.
 """
 import numpy as np
 

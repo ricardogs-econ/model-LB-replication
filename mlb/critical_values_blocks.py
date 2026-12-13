@@ -1,21 +1,30 @@
-"""Block critical values of the M-class statistics (tab:cv and its full table).
+"""Block critical values of the five statistics MZ_alpha, MSB, MZ_t, P_T and MPT with
+s^2_Delta at cbar = -7 (the table tabcv_full_percentiles.csv).
 
-Produces, for the 46 cells (m, T) of the reference, the 1, 2.5, 5 and 10 percent
+The texts print none of these values (Table 2 prints the sizes and the finite-sample
+critical values of P_T and MZ_t with s^2_AR and the exact critical values of P_T with
+s^2_Delta). The reference supports the
+cbar = -7 of the article (Sections 1, 4.3 and 7) and the standard error between
+blocks defined at the start of Section S3 of the supplement, and
+tabcv_full_percentiles.csv is an input of mlb/ar1_size_power.py and mlb/ar1_rho08.py
+(the 5% value of MZ_t), critical_values_blocks.json one of mlb/prose_numbers_grid.py.
+
+Produces, for the 51 cells (m, T) of the reference, the 1, 2.5, 5 and 10 percent
 points of the five statistics MZa, MSB, MZt, PT and MPT at cbar = -7 with the
 difference-based long-run variance (the kernel's const arm), in K = 20 blocks of
 R_block = 165,000 draws (3,300,000 draws per cell); lambda_j = j/(m+1). The cells
-are the 43 that Table 2 (tab:cv) prints, T in {45, 50, 60, 80, 100, 150, 200, 300}
-for m = 0..3, T >= 60 for m = 4 and T >= 80 for m = 5, and T = 30 for m = 0, 1, 2,
-the cells of Table S1's agreement checks that Table 2 does not print. Each label
+are the 48 of the grid of Table 2, T in {45, 50, 60, 80, 100, 150, 200, 300}
+for m = 0..5, and T = 30 for m = 0, 1, 2, the cells of the agreement checks of
+mlb/ar1_size_power.py, which are not on the grid. Each label
 '<stat>_<q>%' of each cell carries the 20 block quantiles, their mean and the
-standard error of that mean between blocks. The table of all 5 x 46 x 4 means is
+standard error of that mean between blocks. The table of all 5 x 51 x 4 means is
 the file tabcv_full_percentiles.csv.
 
 RESULT AND COST. The reference
 
     reference/calibration/critical_values_blocks/critical_values_blocks.json
 
-is the result of the full run (K = 20, R_block = 165,000): about 80 CPU-minutes,
+is the result of the full run (K = 20, R_block = 165,000): about 85 CPU-minutes,
 about 4 per block (divide by --jobs). Nothing in the package needs that run
 repeated; the sub-runs below recompute any block of any cell, and --check
 compares it with the reference bit for bit. The arithmetic checks that start from
@@ -32,9 +41,9 @@ THE STREAM, stated exactly so that a reader can restate it.
   cell (every m, every T) consumes the SAME stream: complete
   common random numbers, drawn once per replication. Cells with the same T and
   different m receive literally the same innovations; this is exact, because the
-  statistics are exactly invariant to the break magnitudes (supplement S2.1,
-  rem:invariance): the draws are those of zero magnitudes, and only the design
-  matrix changes with m. Between blocks the seeds are 10**9 apart, so
+  statistics are exactly invariant to the break magnitudes (the remark on
+  invariance in Section S2.1 of the supplement): the draws are those of zero
+  magnitudes, and only the design matrix changes with m. Between blocks the seeds are 10**9 apart, so
   the blocks are disjoint streams. A cell's block quantile is np.percentile of
   its rows with a nondegenerate draw. Per label, the mean over the blocks is
   float(np.mean(blocks)) and the standard error between blocks is
@@ -72,7 +81,8 @@ OPTIONS
   --check           compare with the reference: a run or a sub-run, block quantile by
                     block quantile (equality, as numbers); an aggregate, the
                     values and, for the whole document, the bytes; a table, the
-                    bytes of the shipped table
+                    bytes of the shipped table. A cell the reference does not
+                    hold is listed and not compared
   --dry-run         the stream guard only; nothing is drawn
 
 A run writes block_NNN.json (the quantiles of each cell in the block, with n_ok,
@@ -121,8 +131,8 @@ SEED_BASE = 22_240_601  # the seed base of the stream
 SEED_MOD = 2 ** 63 - 1
 T_GRID = [30, 45, 50, 60, 80, 100, 150, 200, 300]
 M_GRID = [0, 1, 2, 3, 4, 5]
-T_FROM = {0: 45, 1: 45, 2: 45, 3: 45, 4: 60, 5: 80}  # the smallest T Table 2 prints
-T_CHECK, M_CHECK = 30, (0, 1, 2)  # Table S1's agreement cells not printed in Table 2
+T_FROM = {0: 45, 1: 45, 2: 45, 3: 45, 4: 45, 5: 45}  # the smallest T Table 2 prints
+T_CHECK, M_CHECK = 30, (0, 1, 2)  # the agreement cells of ar1_size_power, off the grid
 T_MAX = max(T_GRID)
 CBAR = -7.0
 KMAX = 12  # the lag bound mstats_nb takes; the const arm (code 0) does not read it
@@ -145,10 +155,10 @@ TABLE_FILE = "tabcv_full_percentiles.csv"
 TABLE_STATS = ("mpt", "msb", "mza", "mzt", "pt")
 TABLE_COLS = (("cv1", "1.0%"), ("cv2_5", "2.5%"), ("cv5", "5.0%"), ("cv10", "10.0%"))
 TABLE_HEAD = [
-    "# Table 2 (tab:cv) in full: the 1%, 2.5%, 5% and 10% points of P_T, MZa, MSB,",
-    "# MZt and MPT at c-bar = -7, difference-based s^2, by (m, T): the 43 cells",
-    "# Table 2 prints and T = 30 for m = 0, 1, 2. The means over the 20 blocks of",
-    "# 165,000 replications of critical_values_blocks.py; Table 2 prints mzt cv5.",
+    "# The block critical values in full: the 1%, 2.5%, 5% and 10% points of P_T, MZa, MSB,",
+    "# MZt and MPT at c-bar = -7, difference-based s^2, by (m, T): the 48 cells of the",
+    "# calibration grid and T = 30 for m = 0, 1, 2. The means over the 20 blocks of",
+    "# 165,000 replications of critical_values_blocks.py; not printed (ar1_size_power reads mzt cv5).",
 ]
 
 
@@ -156,9 +166,9 @@ TABLE_HEAD = [
 def cells():
     """(m, T, lambdas) for every cell of the reference, equal-lambda mode.
 
-    lambda_j = j / (m + 1), as the caption of tab:cv states. The 43 cells that
-    Table 2 prints (T >= T_FROM[m]) and T = 30 for m = 0, 1, 2 (Table S1's
-    agreement checks).
+    lambda_j = j / (m + 1), as the caption of Table 2 states. The 48 cells
+    of the grid of Table 2 (T >= T_FROM[m]) and T = 30 for m = 0, 1, 2 (the
+    agreement checks of mlb/ar1_size_power.py).
     """
     return [(m, T, tuple(j / (m + 1) for j in range(1, m + 1)))
             for m in M_GRID for T in T_GRID
@@ -393,15 +403,19 @@ def load_reference():
 def compare_blocks(per_block, reference, r_block):
     """Block quantile by block quantile against the reference's 'blocks' arrays.
 
-    Returns the counts and the list of differences; equality is ==."""
+    Returns the counts and the list of differences; equality is ==. A cell the
+    reference does not hold is counted (not_in_reference) and not compared."""
     cells_r = reference["cells"]
     compared = equal = n_ok_full = n_cells = beyond = 0
-    diffs = []
+    diffs, absent = [], set()
     for b, res in sorted(per_block.items()):
         if b >= reference["K"]:
             beyond += 1  # the reference has no block b
             continue
         for key, v in res.items():
+            if key not in cells_r:
+                absent.add(key)
+                continue
             n_cells += 1
             if v.get("n_ok") == r_block:
                 n_ok_full += 1
@@ -416,14 +430,18 @@ def compare_blocks(per_block, reference, r_block):
                         diffs.append((b, key, f"{s}_{q}%", got, want))
     return dict(compared=compared, equal=equal, cell_blocks=n_cells,
                 n_ok_equals_r_block=n_ok_full, blocks_beyond_reference=beyond,
-                differences=diffs)
+                not_in_reference=sorted(absent), differences=diffs)
 
 
 def compare_summary(summary, reference):
-    """Mean, standard error and blocks of every label against the reference's."""
+    """Mean, standard error and blocks of every label against the reference's; a cell
+    the reference does not hold is counted (not_in_reference) and not compared."""
     cells_r = reference["cells"]
     tot = mean_eq = se_eq = blocks_eq = 0
+    absent = sorted(k for k in summary if k not in cells_r)
     for key, vals in summary.items():
+        if key in absent:
+            continue
         for lab, v in vals.items():
             r = cells_r[key][lab]
             tot += 1
@@ -431,7 +449,7 @@ def compare_summary(summary, reference):
             se_eq += v["se_between_blocks"] == r["se_between_blocks"]
             blocks_eq += v["blocks"] == r["blocks"]
     return dict(labels=tot, mean_equal=mean_eq, se_equal=se_eq,
-                blocks_equal=blocks_eq)
+                blocks_equal=blocks_eq, not_in_reference=absent)
 
 
 # =================================================================== files
@@ -601,6 +619,9 @@ def _check_run(per_block, r_block, data):
     if c["blocks_beyond_reference"]:
         print(f"  {c['blocks_beyond_reference']} block(s) have no counterpart in "
               f"the reference and were not compared")
+    if c["not_in_reference"]:
+        print(f"  {len(c['not_in_reference'])} cell(s) are not in the reference and "
+              f"were not compared: {', '.join(c['not_in_reference'])}")
     for d in c["differences"][:10]:
         print("  differs:", d)
     ok = c["equal"] == c["compared"]
@@ -653,7 +674,10 @@ def _post(a, out, specs_given):
                   f"{c['blocks_equal']}/{c['labels']} block lists equal the "
                   f"reference's; document bytes "
                   f"{'identical' if same else 'differ'}")
-            full = len(summary) == len(reference["cells"])
+            if c["not_in_reference"]:
+                print(f"  {len(c['not_in_reference'])} cell(s) are not in the reference "
+                      f"and were not compared: {', '.join(c['not_in_reference'])}")
+            full = set(summary) == set(reference["cells"])
             ok = (c["mean_equal"] == c["se_equal"] == c["blocks_equal"]
                   == c["labels"]) and (same or not full)
             rc = rc or (0 if ok else 1)

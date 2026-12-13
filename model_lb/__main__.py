@@ -2,12 +2,17 @@
 
     python -m model_lb --csv FILE --date-col year --col q --breaks 1986,1993
 
-The test is the paper's: MZ_t with GLS detrending on (1, DU_1, ..., DU_m) at c-bar =
--7 and s^2_AR with the MAIC lag (k_max = 12), against (I) the asymptotic critical
-value -1.98, (II) its null simulated at the series' configuration under the series'
-BIC sieve (k_max = 10), with the p-value and the true size of -1.98, and (III) the
-same at the exact half-power point c-bar_1/2. The break dates are inputs: known and
-exogenous, not estimated. See model_lb/api.py for the definitions and the functions.
+The test is the paper's, and the command prints one row of Table 4 (Section 6.2 of the
+article): MZ_t and P_T with GLS detrending on (1, DU_1, ..., DU_m) at c-bar = -7 and
+s^2_AR with the MAIC lag (k_max = 12), (I) against their asymptotic 5% critical values
+(-1.98 for MZ_t; 3.26 for P_T, ERS 1996, Table I, T = infinity), with the true size of
+-1.98 for MZ_t; (II) against their null simulated at the series' configuration under the
+series' BIC sieve (k_max = 10), with the p-value; (III) the same at the exact tangency
+point c-bar_1/2. MZ_t and P_T are computed on the same null draws. Where the two
+statistics disagree, both verdicts are printed and neither is selected. The row has the
+columns and the rounding of Table 4; --json writes every number at full precision. The
+break dates are inputs: known and exogenous, not estimated. See model_lb/api.py for the
+definitions and the functions.
 
 The rows are one series in time order: the dates of --date-col must be unique (select
 one series of a long file with --where) and, when their form is recognized (years,
@@ -15,7 +20,7 @@ one series of a long file with --where) and, when their form is recognized (year
 within every regime, is refused; a series whose within-regime first differences have
 a root mean square outside [1e-3, 1e3] is divided by it before computing (the report
 says so). Warnings are printed for T < 45, a BIC order or MAIC lag at its bound, and
-a half-power point outside K = [-20, -3].
+a tangency point outside K = [-20, -3].
 """
 
 from __future__ import annotations
@@ -193,26 +198,28 @@ def resolve_breaks(breaks, break_pos, dates, T):
     return out
 
 
-def _f(x, d=4):
-    return "nan" if not np.isfinite(x) else f"{x:.{d}f}"
-
-
 def _decision(rej):
+    if rej is None:
+        return "not computed"
     return "reject the unit root at 5%" if rej else "do not reject at 5%"
 
 
 def format_report(res, source, dates):
-    """The printed report of model_lb_test's result."""
-    st, sv = res["statistic"], res["sieve"]
+    """The printed report of model_lb_test's result: the row of Table 4, its verdicts."""
+    st = res["statistic"]
     T, bp = st["T"], st["break_pos"]
     span = f", {dates[0]} to {dates[-1]}" if dates else ""
+    shown = [dates[b] for b in bp] if dates else [str(b + 1) for b in bp]
+    from model_lb import api
+
+    row = api.table4_row(res, shown)
+    c = row["cells"]
     lines = [
-        "Model LB unit-root test: MZ_t, GLS detrending on (1, DU_1, ..., DU_m) at "
-        f"c-bar = {st['cbar']:g}",
+        "Model LB unit-root test: MZ_t and P_T, GLS detrending on (1, DU_1, ..., DU_m) "
+        f"at c-bar = {st['cbar']:g}",
         f"  series     : {source}; T = {T}{span}",
     ]
     if bp:
-        shown = [dates[b] for b in bp] if dates else [str(b + 1) for b in bp]
         what = "date" if dates else "observation"
         lines.append(f"  breaks     : {', '.join(shown)} (first {what} of each new "
                      f"regime); break_pos {', '.join(map(str, bp))}; m = {len(bp)}")
@@ -223,53 +230,44 @@ def format_report(res, source, dates):
         lo, hi = sc["band"]
         lines.append(f"  scale      : the first differences within regimes have root "
                      f"mean square {sc['rms']:.3g}, outside [{lo:g}, {hi:g}]: computed "
-                     "on the series divided by it (MZ_t, the p-values and the "
+                     "on the series divided by it (the statistics, the p-values and the "
                      "decisions do not depend on the scale)")
-    lines.append(f"  statistic  : MZ_t = {_f(st['mzt'])}; MAIC lag k = {st['maic_k']} "
-                 "(k_max 12)")
-    if sv["p"]:
-        phis = ", ".join(f"{_f(a)} (se {_f(s)})" for a, s in zip(sv["phi"], sv["se"]))
-        lines.append(f"  sieve      : BIC order p_hat = {sv['p']} (k_max 10); "
-                     f"phi_hat = {phis}")
-    else:
-        lines.append("  sieve      : BIC order p_hat = 0 (k_max 10): the i.i.d. null")
-    lines.append(f"               sum phi_hat = {_f(sv['sum_phi'])}; largest |root| "
-                 f"{_f(sv['max_root'])}: "
-                 + ("stationary" if sv["stationary"] else "not stationary"))
-    warnings = [f"  warning    : {w}" for w in res.get("warnings", [])]
-    c3 = res.get("iii")
-    s3 = None if c3 is None else c3.get("simulated")
-    iii = []
-    if c3 is not None and c3["statistic"] is None:
-        iii = [f"  (III) {c3['status']}"]
-    elif c3 is not None:
-        head = (f"  (III) c-bar_1/2 = {_f(c3['cbar_half'])}: MZ_t = "
-                f"{_f(c3['statistic']['mzt'])}")
-        if s3 is None:
-            iii = [f"{head}; {c3['status']}"]
-        else:
-            iii = [f"{head}; critical value {_f(s3['cv'])} (se {_f(s3['cv_se'])});",
-                   f"        p-value {_f(s3['p'])} (se {_f(s3['p_se'])}): "
-                   f"{_decision(s3['reject'])}"]
-    if res["status"] != "ok":
-        lines.append(f"  (I)   -1.98: {_decision(res['reject_I'])}")
-        lines.append(f"  (II)  {res['status']}")
-        return "\n".join(lines + iii + warnings) + "\n"
-    s2 = res["simulated"]
+    head = ("Breaks", "p_hat", "I", "Size of I (%)", "II", "III", "I", "II", "III")
+    vals = (c["breaks"] or "none", c["p_hat"], c["mzt_I"], c["size_I"], c["p_II"],
+            c["p_III"], c["pt_I"], c["p_pt_II"], c["p_pt_III"])
+    width = [max(len(h), len(v)) for h, v in zip(head, vals)]
+    mz = sum(width[2:6]) + 3 * 2
     lines += [
-        f"  (I)   asymptotic critical value -1.98: {_decision(res['reject_I'])}",
-        f"        true size of -1.98 under the sieve null {_f(s2['size_asy'])} "
-        f"(se {_f(s2['size_asy_se'])})",
-        f"  (II)  critical value {_f(s2['cv'])} (se {_f(s2['cv_se'])}); p-value "
-        f"{_f(s2['p'])} (se {_f(s2['p_se'])}): {_decision(s2['reject'])}",
-    ] + iii
-    seeds = f"seed (II) {res['seed']}"
-    nan = f"{s2['n_nan']}"
-    if s3 is not None:
-        seeds += f", seed (III) {c3['seed']}"
-        nan += f" and {s3['n_nan']}"
-    lines.append(f"  null draws : R = {s2['R']:,} per column; {seeds}; degenerate "
-                 f"draws {nan}")
+        "  Table 4 row (statistics and p-values; * a rejection at 5%):",
+        "    " + " " * (width[0] + width[1] + 4) + "MZ_t".ljust(mz) + "  P_T",
+        ("    " + "  ".join(h.ljust(w) for h, w in zip(head, width))).rstrip(),
+        ("    " + "  ".join(v.ljust(w) for v, w in zip(vals, width))).rstrip(),
+    ]
+    v = row["verdicts"]
+    for col, what in (("I", "against -1.98 (MZ_t) and 3.26 (P_T)"),
+                      ("II", "against the sieve null at c-bar = -7"),
+                      ("III", "at c-bar_1/2 against its own sieve null")):
+        lines.append(f"  ({col}){' ' * (4 - len(col))}{what}: MZ_t "
+                     f"{_decision(v['mzt'][col])}; P_T {_decision(v['pt'][col])}")
+    lines.append("  verdicts   : " + (row["sentence"] or
+                                      "MZ_t and P_T agree in every column computed"))
+    c3 = res.get("iii")
+    if res["status"] != "ok":
+        lines.append(f"  (II), (III): {res['status']}")
+    elif c3 is not None and c3.get("status") != "ok":
+        lines.append(f"  (III)      : {c3['status']}")
+    if c3 is not None and c3.get("simulated"):
+        lines.append(f"  c-bar_1/2  : {c3['cbar_half']:.2f}")
+    s2 = res.get("simulated")
+    if s2 is not None:
+        seeds = f"seed (II) {res['seed']}"
+        nan = f"{s2['n_nan']}"
+        if c3 is not None and c3.get("simulated"):
+            seeds += f", seed (III) {c3['seed']}"
+            nan += f" and {c3['simulated']['n_nan']}"
+        lines.append(f"  null draws : R = {s2['R']:,} per column, MZ_t and P_T on the same "
+                     f"draws; {seeds}; degenerate draws {nan}")
+    warnings = [f"  warning    : {w}" for w in res.get("warnings", [])]
     return "\n".join(lines + warnings) + "\n"
 
 
@@ -320,7 +318,7 @@ def build_parser():
     ap.add_argument("--seed-iii", type=int, default=None,
                     help="the seed of column (III) (default seed + 10**9)")
     ap.add_argument("--no-iii", action="store_true",
-                    help="skip column (III) and the half-power point")
+                    help="skip column (III) and the tangency point")
     ap.add_argument("--jobs", type=int, default=1,
                     help="worker processes (default 1); the draws do not depend on it")
     ap.add_argument("--json", default=None,
@@ -365,10 +363,12 @@ def main(argv=None):
         result = dict(res)
         result["sieve"] = {k: v for k, v in res["sieve"].items()
                            if k not in ("u", "e", "e_periods")}
+        shown = [dates[b] for b in bp] if dates else [b + 1 for b in bp]
         payload = dict(
             input_csv=a.csv, series_column=col, where=dict(where), T=len(vals),
             first_date=dates[0] if dates else None, break_pos=bp,
-            break_dates=[dates[b] for b in bp] if dates else None, result=result,
+            break_dates=[dates[b] for b in bp] if dates else None,
+            table4_row=api.table4_row(res, shown), result=result,
         )
         with open(a.json, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(_jsonable(payload), fh, indent=1)

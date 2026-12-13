@@ -1,0 +1,20 @@
+{
+ "fingerprint": "7b3b6bebb05ac7f5",
+ "n_streams": 66,
+ "n_units": 1320,
+ "R": 200000,
+ "r_block": 10000,
+ "positions": {
+  "first": 2467,
+  "last": 2527,
+  "general_first": 14300,
+  "general_last": 14304
+ },
+ "max_abs_z_a": 2.111199357909532,
+ "max_abs_z_b": 2.7554105237521593,
+ "to_look_at": [],
+ "rerun_positions": {},
+ "rerun_max_abs_z": null,
+ "read_from_checkpoints": 0,
+ "wall_seconds": 1224.4950232505798
+}

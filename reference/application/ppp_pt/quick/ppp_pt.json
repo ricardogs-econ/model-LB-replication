@@ -1,0 +1,12 @@
+{
+ "fingerprint": "cac604f7fc0f69f5",
+ "items": 106,
+ "chunks_read_from_checkpoints": 0,
+ "reproduction": "not applicable (R // 100: the printed values need the full R)",
+ "scale": 100,
+ "n_cells": 33,
+ "n_set_rows": 45,
+ "n_disagreements": 8,
+ "cv_pt_asymptotic": 3.26,
+ "wall_seconds": 10.669718027114868
+}

@@ -1,5 +1,5 @@
-"""The PPP application's printed tables and its derived readings, written from the
-application's reference files and inputs (no simulation, no series).
+"""The PPP application's printed tables and its derived readings (readings_tables.csv),
+written from the application's reference files and inputs (no simulation, no series).
 
 Reads the reference files of ppp_application.py and
 ppp_half_lives.py (reference/application/main/), those of ppp_sj.py
@@ -9,42 +9,59 @@ inputs/ppp_sweep/{candidates.csv, funnel.txt} and the admission tests'
 reference/application/admission/{c6_critical_values.csv, gate_sizes.csv}. Writes, into
 --out-dir (by default output/bootstrap_empirical/tables/):
 
-    tab_ppp.tex               tab:ppp under E, one row per currency: tau, p_hat,
-                              MZ_t at -7, (I) against -1.98, the size of (I), (II)
-                              (cv, p with its se, verdict), cbar_half, (III) (MZ_t,
-                              cv, p, verdict), Berger-Boos; the sensitivity S5 in a
-                              block to the right (tau, MZ_t, p (II), the verdicts
-                              of (I), (II), (III))
-    stab_app_hl.tex           the half-lives of stab:app-hl in the package's layout:
-                              E, recursive scheme, LB and MP
-    stab_app_corr.tex         the supplement's stab:app-corr: per currency, the
-                              median-unbiased correction alpha_MU - alpha_OLS of the
-                              recursive scheme at the E order, with no level dummy
-                              (MP), the first E date only, the second E date only and
-                              all E dates (LB); -- for a one-date currency
-    stab_app_sets.tex         the supplement's stab:app-sets: per currency, p (II) and
-                              its 5% verdict (*) under E, S1-S5 and S-JST (the crisis
+    tab_ppp.tex               Table 4 of the article in its layout, design
+                              E, one row per currency: the break years, p_hat; MZ_t
+                              (the statistic at -7 against -1.98, the size of I in
+                              percent, the p-values of II and III) beside P_T (the
+                              statistic against 3.26, the p-values of II and III, from
+                              reference/application/ppp_pt/ppp_pt_sets.csv); a $^{*}$
+                              marks a rejection at 5%
+    stab_app_hl.tex           Table S4 of the supplement as printed, its caption and
+                              note too: per currency of N9, p_hat, alpha_OLS (CM,
+                              LB), the correction alpha_GB - alpha_OLS of the
+                              recursive scheme (CM, LB) and the grid-bootstrap
+                              half-life of the recursive and of the wild scheme (CM,
+                              LB), design E, each with its 95% interval on a second
+                              row
+    stab_app_corr.tex         per currency, the grid-bootstrap correction
+                              alpha_GB - alpha_OLS of the recursive scheme at the E
+                              order, with no level dummy (CM), the first E date only,
+                              the second E date only and all E dates (LB); -- for a
+                              one-date currency. The supplement does not print this
+                              table; its CM and LB columns are the correction columns
+                              of Table S4
+    stab_app_sets.tex         Table S3 of the supplement as printed, its caption and
+                              note too: per currency, p (II) of MZ_t and
+                              its 5% verdict (*) under E, S1-S4 and S-JST (the crisis
                               design), n.v. without a verdict (a sieve not
-                              stationary), -- without an event; below, the break
-                              years (two digits) where they differ from E
-    stab_app_dates.tex        the supplement's stab:app-dates: per candidate
-                              (candidates.csv), the E break years, m, the spacing
-                              (tau2 - tau1) / T (T = 52; -- for one date), C4's
+                              stationary), -- without an event, and the note mark b
+                              where P_T rejects in column II and MZ_t does not
+                              (reference/application/ppp_pt/ppp_pt_sets.csv and
+                              ppp_pt_sj/ppp_pt_sj.csv; the note gives P_T's p of
+                              those cells and the null replications R); below, the
+                              break years (two digits) where they differ from E
+    stab_app_dates.tex        a table the supplement does not print (Section S4.1
+                              discusses the admission tests in the text): per
+                              candidate (candidates.csv), the E break years, m, the
+                              spacing
+                              (tau2 - tau1) / T (T = 52; -- for one date), C5's
                               kappa2, C6's W, simulated 5% cv and p (* where C6
                               rejects at 5%), the chi2(m) p-value (< 0.001 below the
                               printed place) and that reference's size at 5%
                               (gate_sizes.csv; the cv's se from
                               c6_critical_values.csv)
-    stab_app_power.tex        the supplement's stab:app-power: per currency the power
+    stab_app_power.tex        a table the supplement does not print (Section S4.3
+                              gives the power in the text): per currency the power
                               of (II) at h = 3, 4, 5 (u0 = 0), its band mean, and the
                               band mean with the stationary initial condition
-    stab_app_count.tex        the supplement's stab:app-count: the law of K over N8 at
-                              kappa = 0, 1, under the null and at h = 3, 4, 5: E[K],
+    stab_app_count.tex        a table the supplement does not print (Section S4.2
+                              gives the law of K in the text): the law of K over N8 at
+                              w = 0, 1, under the null and at h = 3, 4, 5: E[K],
                               P(K = 0), P(K <= K_obs) (u0 = 0) and P(K <= K_obs) with
                               the stationary initial condition (-- under the null)
     readings_tables.csv       the derived readings of the tables and the text that
                               the provenance or a check reads
-                              (blocks as_registered, tests, hl_text, designs,
+                              (blocks c6_asymptotic, tests, hl_text, designs,
                               paper_tables), at full precision (below)
     tables_provenance.csv     one row per printed data token of every .tex
     tables.manifest.json      the sha256 of the inputs read and of the outputs, and
@@ -61,49 +78,59 @@ RULES:
     class: the numbers this producer prints and, for the power and size levels, also
     the design's power of (II) and (III) at each h and their band means
     (ppp_power.csv, ppp_power_band.csv; design_power_members), which no table prints
-    in this class: those of (II) appear in stab:app-power at three decimals (class
-    level3), those of (III) in no table.
+    in this class: those of (II) appear in stab_app_power.tex at three decimals (class
+    level3), those of (III) in no table. No table prints a token of the class level:
+    its decimals, recorded in tables.manifest.json, come from these members only.
     A digit in decimal place d is sustained if the Monte Carlo se of the number is
     <= 1/2 10^-d (d_sustained = the largest such d).
-      - Monte Carlo classes with their se in the reference files (critical values,
-        power and size levels, p-values) print at the smallest d_sustained of their
-        members.
-      - Exact classes (statistics on the data: MZ_t at 2, alpha_OLS at 3; cbar_half
-        at 2) print at a fixed place.
-      - Monte Carlo quantities whose se is not in the reference files: alpha_MU (3
-        decimals) and the half-life at alpha_MU (1 decimal, the convention for
+      - Monte Carlo classes with their se in the reference files (cv: critical values,
+        level: power and size levels, p: p-values) take the smallest d_sustained of
+        their members; of these only p (the p-values of tab_ppp.tex) is printed.
+      - Exact classes (statistics on the data: MZ_t and P_T at 2, alpha_OLS at 3)
+        print at a fixed place; the class cbar (cbar_half at 2) has no printed token.
+      - Monte Carlo quantities whose se is not in the reference files: alpha_GB (3
+        decimals) and the half-life at alpha_GB (1 decimal, the convention for
         half-lives); the provenance records their d_sustained as "not estimated".
-      - The limits of the half-life intervals are grid nodes k/200 (alpha, 3 decimals,
-        exact as printed; which node is a limit is a Monte Carlo outcome) and their
-        half-lives (1 decimal).
-      - The grid's cap alpha = 1.05 prints as named.
-    A standard error prints with one significant figure. The same number prints the
-    same wherever it appears in the tables of the package's own layout.
-  * The stab_app_*.tex tables are the supplement's tables in its layout: rows in the
-    order of the candidates (candidates.csv), a dagger on the currencies of N9
-    outside N8, numbers outside math mode, and the supplement's printed decimals, one
-    fixed class each (the correction alpha_MU - alpha_OLS at 3, p-values, power,
+      - The limits of the half-life intervals are the half-lives (1 decimal) of grid
+        nodes k/200 (which node is a limit is a Monte Carlo outcome).
+      - The grid's cap alpha = 1.05 prints as named (in the note of Table S4).
+    The rule se prints a standard error with one significant figure; no table uses it.
+    The decimals belong to the class, so a number prints the same in every token of
+    its class; the column-II p-values under E are class p in tab_ppp.tex and class p3
+    (three decimals) in stab_app_sets.tex.
+  * The stab_app_*.tex tables (corr, sets, hl, dates, power, count) share one layout,
+    that of Tables S3 and S4 of the supplement: rows in the order of the candidates
+    (candidates.csv: those of N9 in corr, sets, hl and power, all of them in dates;
+    stab_app_count.tex has one row per h and w), the note mark a on the currencies of N9
+    outside N8 (corr, sets, hl, power), numbers outside math mode (but the half-lives
+    of Table S4, as printed), and fixed printed decimals, one
+    fixed class each (the correction alpha_GB - alpha_OLS at 3, p-values, power,
     size and probability levels at 3, E[K] at 2, the admission statistics kappa2 and W and
     the C6 critical value at 2, the chi2(m) p-value at 3 with a floor, the spacing at
     2); a 5% verdict prints as $^{*}$ after its p (a token of its flag, empty when the
     flag does not trigger it) and must show in the printed p; a positive number that
-    rounds to zero prints as $<$0.001 (rule copy_floor); their notes are the
-    supplement's captions, not rows of the table, and groups of rows are separated by
-    \\addlinespace (not a body line).
+    rounds to zero prints as $<$0.001 (rule copy_floor); groups of rows are separated
+    by \\addlinespace (not a body line).
+  * Tables S3 and S4 (stab_app_sets.tex, stab_app_hl.tex) print whole, line for line
+    as the supplement prints them: the float, its caption and label before the
+    tabular, its note after it. The data and the parameters of the computation in a
+    caption or a note are tokens with provenance (body_row pre<i> or post<i>: the
+    replications R, P_T's p of the cells with the note mark b, B, the grid's step and cap,
+    the levels); their literal text holds layout, design names and the constants of
+    formulas. The other stab_app_*.tex tables are tabulars only.
   * A printed Monte Carlo number is "resolved" when its distance to the nearest
     rounding boundary at the printed place is at least 2 se; the provenance records
-    it. Verdicts are printed as columns (R = reject at 5%, -- = not). Where a verdict
-    does not show strictly in the printed numbers of its row (a printed statistic
-    against its printed critical value or -1.98, a printed p against 0.05), the
-    verdict carries * and a note under the table gives the full-precision values.
-  * Half-lives: inf prints as infinity. The grid of the half-life intervals stops at
-    alpha = 1.05: an accepted set reaching it prints its upper limit as ">= 1.05", an
-    upper side open at the cap as "> 1.05", a set entirely above it as "> 1.05", and
-    a median-unbiased point at the cap as ">= 1.05". An accepted set with rejected
-    nodes inside it (gaps) carries a double dagger, and a note gives the gaps' alpha.
-  * Rows are the currencies of N9 in the order of N8, then the others, marked with a
-    dagger and a note (in N9 only: they fail C6 at 5%). N8 = the candidates passing
-    C4 and C6 at 5%, N9 = those passing C4 (inputs/ppp_sweep/candidates.csv); they
+    it. A 5% verdict prints as $^{*}$ after its statistic or its p; check_paper
+    requires that it show in the printed number (a column-I statistic against -1.98
+    or 3.26, a p against 0.05), except for the one entry of TAB_PPP_CAPTION_NOTES.
+  * Half-lives (Table S4): a grid-bootstrap alpha at or beyond 1 (an infinite
+    half-life) prints as \\infty; the 95% interval of a half-life prints as [a,b], or
+    as [a,\\infty) when its upper end alpha is at or beyond 1 (the grid's cap 1.05
+    included; check_hl_intervals). The gaps of an accepted set are readings of
+    hl_text, not marks of the table.
+  * In tab_ppp.tex the rows are the currencies of N9 in the order of N8, then the
+    others, marked with the note mark a. N8 = the candidates passing
+    C5 and C6 at 5%, N9 = those passing C5 (inputs/ppp_sweep/candidates.csv); they
     must equal the universes of readings.csv and of funnel.txt.
   * Half-life cells are selected by their specification list (e.g. "LB@E" in specs),
     never by (model, currency).
@@ -111,34 +138,36 @@ RULES:
   * Provenance: every data token of a .tex body (a number, a verdict, a label read
     from or derived from a file) has one row naming its reference, the row key, the
     column, the full-precision value and the rule; the literal text of a body line
-    carries no digit (the headers are constant text). A regime_events.csv key
-    "data_row=i" is the 0-based index of its data rows (the header excluded).
+    carries no digit (the headers are constant text). Sources.cell also accepts a key
+    "data_row=i" (the 0-based index of a file's data rows, the header excluded), which
+    tables.manifest.json names; no token uses it.
 
 readings_tables.csv (block, reading, keys, value, se, currencies):
-  as_registered  the C6 rule with the asymptotic chi2(m) reference at 5%: a candidate
-                 is kept iff it passes C4 at 5% and its chi2(m) p-value is finite and
-                 >= 0.05 (the rule of admissible_universe.funnel(registered=True));
+  c6_asymptotic  the universe under the asymptotic chi2(m) reference of C6 at
+                 5% (the five currencies of Section S4.1 of the supplement): a candidate
+                 is kept iff it passes C5 at 5% and its chi2(m) p-value is finite and
+                 >= 0.05 (the rule of admissible_universe.funnel(first_specified=True));
                  N and the members, which the checks compare with funnel.txt.
                  Descriptive: no simulation uses this universe.
   tests          the Holm and Bonferroni adjusted p (II) under E with the se of their
                  binding term when below 1 (for Holm the term of the running maximum,
                  whose currency is in `currencies`)
   hl_text        the half-lives under E (hl_cells.csv, the cells of specification
-                 LB@E and MP@E), per universe: the currencies whose alpha_OLS is lower
-                 with the breaks (LB) than without (MP; the same in both schemes);
-                 per universe and scheme (rec, wild): the currencies whose HL_MU rises
-                 from MP to LB, falls, or is infinite in both models; the medians of
-                 HL_MU; the unbounded LB and MP intervals (k_hi >= 200), the LB
+                 LB@E and CM@E), per universe: the currencies whose alpha_OLS is lower
+                 with the breaks (LB) than without (CM; the same in both schemes);
+                 per universe and scheme (rec, wild): the currencies whose HL_GB rises
+                 from CM to LB, falls, or is infinite in both models; the medians of
+                 HL_GB; the unbounded LB and CM intervals (k_hi >= 200), the LB
                  intervals meeting [3, 5] and the strict collapses (k_hi >= 200 for
-                 MP, <= 199 for LB); per E cell with gaps, the number of gaps and the
+                 CM, <= 199 for LB); per E cell with gaps, the number of gaps and the
                  half-life of the last node below the first gap. The correction
-                 alpha_MU - alpha_OLS (recursive scheme, E order) per currency with no
-                 dummy (MP@E), the first E date only (LB_b1@E), the second only
+                 alpha_GB - alpha_OLS (recursive scheme, E order) per currency with no
+                 dummy (CM@E), the first E date only (LB_b1@E), the second only
                  (LB_b2@E) and all E dates (LB@E); per universe, the currencies whose
                  correction with every dummy model exceeds the one without, and among
                  the two-date currencies those whose all-dates correction exceeds both
                  single-date corrections and those whose does not
-  designs        column II across the seven designs E, S1-S5 and S-JST (ppp_sets.csv,
+  designs        column II across the six designs E, S1-S4 and S-JST (ppp_sets.csv,
                  and sj_null.csv for S-JST), per universe and design: N (with a
                  verdict), K_obs (II) and the rejecting currencies; per currency, the
                  number and the list of the designs where (II) rejects. Under S-JST
@@ -150,7 +179,7 @@ readings_tables.csv (block, reading, keys, value, se, currencies):
 CHECKS (a failure stops the run; nothing is written before they pass):
   * every provenance row: the reference cell equals value_full, and the printed token is
     re-derived from it (rounded, or the label or text the rule derives); every body
-    line of every .tex is its registered tokens and digit-free literal text;
+    line of every .tex is its recorded tokens and digit-free literal text;
   * the universes equal readings.csv's and funnel.txt's (every block's admitted line);
     K_obs under E and the Holm and Bonferroni p-values equal readings.csv's;
   * ppp_sets.csv's E rows equal ppp_null.csv's (p_hat, cfg, status and the test
@@ -172,9 +201,11 @@ CHECKS (a failure stops the run; nothing is written before they pass):
   * designs: sj_null.csv equals sj_sets.csv's S-JST rows and sj_sets.csv's E rows
     equal ppp_sets.csv's (the shared columns); the S-JST verdict flags follow their
     rules; K_obs, the rejecting currencies of (I) and (II) and the Holm and Bonferroni
-    p under S-JST equal sj_readings.csv's; in stab:app-sets a star shows in its
-    printed p against 0.05, and the years print iff the design is E or its years
-    differ from E's;
+    p under S-JST equal sj_readings.csv's; in stab_app_sets.tex a star shows in its
+    printed p against 0.05, the years print iff the design is E or its years
+    differ from E's, the note mark b marks exactly the cells where P_T rejects in
+    column II and MZ_t does not (P_T's flag is p_pt_II < 0.05), and every null of
+    ppp_null.csv and every simulated null of sj_null.csv has the one R of the note;
   * admission: candidates.csv's C6 cv, dates and m equal those of
     c6_critical_values.csv and of gate_sizes.csv, m is the number of E dates,
     the C6 simulations ran at T - 1 = 51, and the C6 flag at 5% follows W > cv and
@@ -205,13 +236,6 @@ SECTION = "bootstrap_empirical"
 H = ("3", "4", "5")
 CV_ASY = "-1.98"
 CAP = "1.05"  # the half-life grid's cap, k = 210 of k / 200
-# the reading each cap flag prints (the grid's cap reached, or the upper side beyond it)
-CAP_PREFIX = {
-    "upper_at_cap": r"\geq ",
-    "mu_at_cap": r"\geq ",
-    "upper_open": "> ",
-    "ci_above_cap": "> ",
-}
 LEVEL = Decimal("0.05")
 REFERENCE_FILES = (
     "ppp_null.csv",
@@ -253,45 +277,51 @@ HL_FIELDS = (
     "hl_hi",
     "k_hi",
 )
-# the columns of stab:app-corr: (reading suffix, model, specification), recursive scheme
+# the columns of stab_app_corr.tex: (reading suffix, model, specification), recursive scheme
 CORR_COLS = (
-    ("MP", "MP", "MP@E"),
+    ("CM", "CM", "CM@E"),
     ("LB_b1", "LB", "LB_b1@E"),
     ("LB_b2", "LB", "LB_b2@E"),
     ("LB", "LB", "LB@E"),
 )
-PAPER_DAGGER = r"$^{\dagger}$"
+# the note marks are letters: a on the currencies of N9 outside N8 (Tables 4, S3, S4)
+NOTE_A = r"$^{\mathrm{a}}$"
 STAR = r"$^{*}$"
+# the marks a flag prints (rule mark): in Table S3, P_T rejects in column II where MZ_t
+# does not
+MARKS = {"b": r"$^{\mathrm{b}}$"}  # note mark b
 SPACE = r"\addlinespace"  # a separator line between groups of rows
 T_LEVELS = 52  # the sample 1973-2024 in levels (the C6 simulations use T - 1 = 51)
-# the designs of stab:app-sets, in its column order; S-JST is read from sj_null.csv
-PAPER_SETS = ("E", "S1", "S2", "S3", "S4", "S5", "S-JST")
+# the designs of Table S3 (stab_app_sets.tex), in its column order; S-JST is read from
+# sj_null.csv
+PAPER_SETS = ("E", "S1", "S2", "S3", "S4", "S-JST")
 
 # class: (name, printed decimals or None = the smallest d_sustained of its members,
 # kind). kind: exact (no Monte Carlo error); mc (Monte Carlo, se in the reference
 # files); mc_no_se (Monte Carlo, se not in the reference files); node (a grid node
 # k/200 or its half-life, exact as printed, selected by Monte Carlo); constant.
 CLASSES = {
-    "stat": ("statistics on the data (MZ_t)", 2, "exact"),
+    "stat": ("statistics on the data (MZ_t, P_T)", 2, "exact"),
+    "size_pct": ("the true size of column I, in percent", 1, "mc"),
     "alpha_ols": ("alpha_OLS (on the data)", 3, "exact"),
     "cbar": ("cbar_half (exact)", 2, "exact"),
     "cv": ("critical values", None, "mc"),
     "level": ("power and size levels", None, "mc"),
     "p": ("p-values", None, "mc"),
-    "alpha_mu": ("alpha_MU", 3, "mc_no_se"),
-    "hl": ("half-lives at alpha_MU", 1, "mc_no_se"),
+    "alpha_mu": ("alpha_GB", 3, "mc_no_se"),
+    "hl": ("half-lives at alpha_GB", 1, "mc_no_se"),
     "node": ("alpha, the interval limits (grid nodes k/200)", 3, "node"),
     "hl_node": ("half-lives of the interval limits", 1, "node"),
     "cap": ("the grid's cap alpha = 1.05", 2, "constant"),
     "int": ("integers", 0, "exact"),
-    "corr": ("alpha_MU - alpha_OLS (stab:app-corr)", 3, "mc_no_se"),
+    "corr": ("alpha_GB - alpha_OLS (app-corr)", 3, "mc_no_se"),
     "p3": ("p-values of the supplement's tables", 3, "mc"),
     "level3": (
         "power, size and probability levels of the supplement's tables",
         3,
         "mc",
     ),
-    "ek": ("E[K] (stab:app-count)", 2, "mc"),
+    "ek": ("E[K] (app-count)", 2, "mc"),
     "gate_stat": ("the admission statistics kappa2 and W (on the data)", 2, "exact"),
     "gate_cv": ("the simulated 5% critical value of C6", 2, "mc"),
     "p_chi2": ("the chi2(m) p-value of C6 (asymptotic)", 3, "exact"),
@@ -354,6 +384,13 @@ def floor_mark(s, printed, d):
     if Decimal(printed) == 0 and Decimal(s) > 0:
         return "$<$" + f"{Decimal(1).scaleb(-d):f}"
     return printed
+
+
+def thousands(s):
+    """An integer string with its thousands separated by {,}: 200000 -> 200{,}000."""
+    if not re.fullmatch(r"\d+", s):
+        raise ValueError(f"not a non-negative integer: {s!r}")
+    return f"{int(s):,}".replace(",", "{,}")
 
 
 def sig1(s):
@@ -445,9 +482,11 @@ def label_na(status):
 
 
 def label_n9_only(c6_5):
+    """The note of mark a, as Tables 4, S3 and S4 print it: a currency of N9 outside N8
+    (it fails C6 at 5%)."""
     if c6_5 != "0":
         raise ValueError("a marked currency passes C6 at 5%")
-    return "in N9 only: fails C6 at 5%"
+    return "Sensitivity set only"
 
 
 def label_years2(taus):
@@ -491,9 +530,14 @@ class Sources:
     cell."""
 
     def __init__(
-        self, main_dir, events, candidates, gate_sizes, funnel, crisis_dir, c6_cv
+        self, main_dir, events, candidates, gate_sizes, funnel, crisis_dir, c6_cv,
+        pt_sets=None, pt_sj=None,
     ):
         self.paths = {n: os.path.join(main_dir, n) for n in REFERENCE_FILES}
+        if pt_sets is not None:  # P_T beside MZ_t (Table 4; the note mark b of Table S3)
+            self.paths["ppp_pt_sets.csv"] = pt_sets
+        if pt_sj is not None:  # P_T under S-JST (the note mark b of Table S3)
+            self.paths["ppp_pt_sj.csv"] = pt_sj
         self.paths.update({n: os.path.join(crisis_dir, n) for n in SJ_FILES})
         self.paths.update(
             {
@@ -531,13 +575,20 @@ def key_parse(s):
 
 # ================================================================== tokens and tables
 class Table:
-    """A tabular fragment: a constant header and body lines built from registered
-    tokens (data) and literal text (no digits)."""
+    """A tabular fragment: a constant header and body lines built from recorded
+    tokens (data) and literal text (no digits). A table printed whole (Tables S3 and S4)
+    also has the lines before its tabular (pre: the float, its caption and label) and
+    after it (post: its note): each line a list of parts, literal text (txt: digits
+    allowed, the constants of formulas, layout and design names) and recorded tokens
+    (the data and the parameters of the computation). A fragment opens with a comment
+    line that names its writer; a table printed whole is written exactly as the
+    supplement prints it, without that line."""
 
     def __init__(self, obj, fname, colspec, header):
         self.obj, self.fname, self.colspec, self.header = obj, fname, colspec, header
         self.lines = []  # each line: list of cells; each cell: list of parts
         self.ncol = sum(ch in "lcrP" for ch in re.sub(r"p\{[^}]*\}", "P", colspec))
+        self.pre, self.post = [], []
 
     def row(self, cells):
         self.lines.append(cells)
@@ -562,11 +613,29 @@ def lit(text):
     return ("lit", text)
 
 
+def txt(text):
+    """Literal text of a caption or a note (outside the body: digits allowed)."""
+    return ("lit", text)
+
+
+def join_cells(cells):
+    """A body line: the cells joined by ' & ', an empty cell as '& &' (one space)."""
+    s = " & ".join(cells)
+    while "&  &" in s:
+        s = s.replace("&  &", "& &")
+    return s
+
+
 def tok(cls, reference, key, column, rule="copy", se=None, math_=True, derive=None):
-    """A data token. rule: copy (rounded to the class), full (the reference string),
-    se (one significant figure), verdict (R or --), cap (the constant, when the
-    reference flag is 1; derive holds its prefix), derived (DERIVE[derive] of the
-    reference value, escaped)."""
+    """A data token. rule: copy (rounded to the class), copy_floor (the same, a positive
+    number that rounds to zero printing as $<$10^-d), pct (the value times 100, rounded
+    to the class), star ($^{*}$ when the reference flag equals derive, empty otherwise),
+    derived
+    (DERIVE[derive] of the reference value, escaped), mark (MARKS[derive] when the
+    reference flag is 1, empty otherwise), thousands (an integer with the thousands
+    separated by {,}); render_token also handles full
+    (the reference string), se (one significant figure) and verdict (R or --), which
+    no table of this module uses."""
     return (
         "tok",
         dict(
@@ -667,20 +736,24 @@ class Renderer:
             "reference": t["reference"],
             "reference_key": key_str(t["key"]),
             "reference_column": t["column"],
-            "rule": f"{rule}:{t['derive']}" if rule in ("derived", "star") else rule,
+            "rule": (f"{rule}:{t['derive']}" if rule in ("derived", "star", "mark")
+                     else rule),
             "class": cls,
             "decimals_printed": "",
             "se": se or "",
             "d_sustained": "",
             "resolved_at_printed": "n.a.",
         }
-        if rule == "cap":  # the flag must be set; the cap prints as named
-            if v != "1":
-                raise SystemExit(f"cap token on an unset flag: {t}")
-            info.update(
-                decimals_printed=2, d_sustained="constant", resolved_at_printed="n.a."
-            )
-            return f"${t['derive']}{CAP}$", info
+        if rule == "pct":  # the value in percent (x 100, exact), rounded to the class
+            d = self.digits[cls]["digits"]
+            v100 = f"{Decimal(v) * 100:f}"
+            txt = rnd(v100, d)
+            info.update(decimals_printed=d, value_full=v)
+            if CLASSES[cls][2] == "mc" and se:
+                se100 = f"{Decimal(se) * 100:f}"
+                info["d_sustained"] = d_sustained(se100) if Decimal(se) > 0 else "exact"
+                info["resolved_at_printed"] = resolved(v100, d, se100)
+            return (f"${txt}$" if t["math"] else txt), info
         if rule in ("copy", "copy_floor"):
             d = self.digits[cls]["digits"]
             kind = CLASSES[cls][2]
@@ -721,6 +794,14 @@ class Renderer:
             if v not in ("0", "1"):
                 raise SystemExit(f"a verdict flag that is not 0 or 1: {t}")
             return (STAR if v == t["derive"] else ""), info
+        if rule == "mark":  # MARKS[derive] when the flag is 1
+            if v not in ("0", "1"):
+                raise SystemExit(f"a verdict flag that is not 0 or 1: {t}")
+            return (MARKS[t["derive"]] if v == "1" else ""), info
+        if rule == "thousands":  # an integer, its thousands separated by {,}
+            info.update(decimals_printed=0, d_sustained="exact")
+            s = thousands(v)
+            return (f"${s}$" if t["math"] else s), info
         if rule == "derived":
             return tex_escape(DERIVE[t["derive"]](v)), info
         raise ValueError(rule)
@@ -729,10 +810,29 @@ class Renderer:
         if self.digits is None:
             self.collect()
         texts, prov = {}, []
+
+        def outside(tb, where, lines):
+            """The lines before or after the tabular: literal text and tokens."""
+            res = []
+            for i, line in enumerate(lines, start=1):
+                s, k = "", 0
+                for kind, p in line:
+                    if kind == "lit":
+                        s += p
+                        continue
+                    t, info = self.render_token(p)
+                    k += 1
+                    prov.append(dict(object=tb.obj, table_file=tb.fname,
+                                     body_row=f"{where}{i}", token=k, printed=t, **info))
+                    s += t
+                res.append(s)
+            return res
+
         for tb in self.tables:
             out = [
-                f"% {tb.fname}: written by mlb/ppp_tables.py from "
-                f"the application's reference files; do not edit.",
+                *([] if tb.pre else [f"% {tb.fname}: written by mlb/ppp_tables.py from "
+                                     f"the application's reference files; do not edit."]),
+                *outside(tb, "pre", tb.pre),
                 f"\\begin{{tabular}}{{{tb.colspec}}}",
                 r"\toprule",
                 tb.header + r" \\",
@@ -768,8 +868,8 @@ class Renderer:
                         )
                         s += txt
                     cells.append(s)
-                out.append(" & ".join(cells) + r" \\")
-            out += [r"\bottomrule", r"\end{tabular}", ""]
+                out.append(join_cells(cells) + r" \\")
+            out += [r"\bottomrule", r"\end{tabular}", *outside(tb, "post", tb.post), ""]
             texts[tb.fname] = "\n".join(out)
         return texts, prov
 
@@ -777,8 +877,8 @@ class Renderer:
 # ================================================================== universes
 def universes(src):
     cand = src.rows["candidates.csv"]
-    n9 = [r["currency"] for r in cand if r["C4_5"] == "1"]
-    n8 = [r["currency"] for r in cand if r["C4_5"] == "1" and r["C6_5"] == "1"]
+    n9 = [r["currency"] for r in cand if r["C5_5"] == "1"]
+    n8 = [r["currency"] for r in cand if r["C5_5"] == "1" and r["C6_5"] == "1"]
     return n8, n9
 
 
@@ -787,14 +887,14 @@ def row_order(n8, n9):
 
 
 # ================================================================== reading rules
-def as_registered(cand):
-    """The members under C6 with the asymptotic chi2(m) reference at 5%: a candidate
-    is kept iff it passes C4 at 5% and its chi2(m) p-value is finite and >= 0.05
-    (admissible_universe.funnel(registered=True))."""
+def as_first_specified(cand):
+    """The members under the asymptotic chi2(m) reference of C6 at 5%: a candidate
+    is kept iff it passes C5 at 5% and its chi2(m) p-value is finite and >= 0.05
+    (admissible_universe.funnel(first_specified=True))."""
 
     def kept(r):
         return (
-            r["C4_5"] == "1"
+            r["C5_5"] == "1"
             and math.isfinite(float(r["c6_p_chi2"]))
             and Decimal(r["c6_p_chi2"]) >= LEVEL
         )
@@ -847,7 +947,7 @@ def median_inf(values):
 
 
 def hl_change(lb, mp):
-    """How HL_MU moves from MP to LB: rises, falls, or infinite_both; two equal finite
+    """How HL_GB moves from CM to LB: rises, falls, or infinite_both; two equal finite
     half-lives stop the run."""
     a, b = float(lb), float(mp)
     if math.isinf(a) and math.isinf(b):
@@ -887,9 +987,9 @@ def readings(src, n8, n9):
     null = {r["currency"]: r for r in src.rows["ppp_null.csv"] if r["E"] == "1"}
     cells = src.rows["hl_cells.csv"]
 
-    # ---- the as-registered C6 (chi2(m) at 5%)
-    members = as_registered(src.rows["candidates.csv"])
-    add("as_registered", "N", len(members), currencies="|".join(members))
+    # ---- the universe under the asymptotic chi2(m) reference of C6 at 5%
+    members = as_first_specified(src.rows["candidates.csv"])
+    add("c6_asymptotic", "N", len(members), currencies="|".join(members))
 
     # ---- the tests (E)
     for u, univ in (("N8", n8), ("N9", n9)):
@@ -925,9 +1025,9 @@ def readings(src, n8, n9):
 
     # ---- the half-life text (E)
     readings_hl_text(cells, n8, n9, add)
-    # ---- column II across the seven designs
+    # ---- column II across the six designs
     readings_designs(src, n8, n9, add)
-    # ---- the spacing of the supplement's admission table
+    # ---- the spacing of the admission table (stab_app_dates.tex)
     readings_paper_tables(src, add)
     return rows
 
@@ -939,7 +1039,7 @@ def readings_hl_text(cells, n8, n9, add):
     e = {
         (sc, mo): spec_cells(cells, sc, mo)
         for sc in ("rec", "wild")
-        for mo in ("LB", "MP")
+        for mo in ("LB", "CM")
     }
     for u, univ in (("N8", n8), ("N9", n9)):
         kw = dict(universe=u)
@@ -947,36 +1047,36 @@ def readings_hl_text(cells, n8, n9, add):
             c
             for c in univ
             if float(e[("rec", "LB")][c]["alpha_ols"])
-            < float(e[("rec", "MP")][c]["alpha_ols"])
+            < float(e[("rec", "CM")][c]["alpha_ols"])
         ]
         add(
             "hl_text",
-            "alpha_ols_LB_below_MP",
+            "alpha_ols_LB_below_CM",
             len(low),
             currencies="|".join(low),
             **kw,
         )
         for sc in ("rec", "wild"):
-            lb, mp = e[(sc, "LB")], e[(sc, "MP")]
+            lb, mp = e[(sc, "LB")], e[(sc, "CM")]
             kw = dict(universe=u, scheme=sc)
             move = {c: hl_change(lb[c]["hl_mu"], mp[c]["hl_mu"]) for c in univ}
             for how in ("rises", "falls", "infinite_both"):
                 who = [c for c in univ if move[c] == how]
                 add(
                     "hl_text",
-                    f"hl_mu_LB_vs_MP_{how}",
+                    f"hl_mu_LB_vs_CM_{how}",
                     len(who),
                     currencies="|".join(who),
                     **kw,
                 )
-            for mo, sel in (("MP", mp), ("LB", lb)):
+            for mo, sel in (("CM", mp), ("LB", lb)):
                 add(
                     "hl_text",
                     f"median_hl_mu_{mo}",
                     median_inf([sel[c]["hl_mu"] for c in univ]),
                     **kw,
                 )
-            for mo, sel in (("LB", lb), ("MP", mp)):
+            for mo, sel in (("LB", lb), ("CM", mp)):
                 ub = [c for c in univ if int(sel[c]["k_hi"]) >= 200]
                 add(
                     "hl_text",
@@ -998,7 +1098,7 @@ def readings_hl_text(cells, n8, n9, add):
             ]
             add("hl_text", "collapses", len(col), currencies="|".join(col), **kw)
     for sc in ("rec", "wild"):
-        for mo in ("LB", "MP"):
+        for mo in ("LB", "CM"):
             for c in n9:
                 r = e[(sc, mo)][c]
                 if r["n_gaps"] in ("", "0"):
@@ -1022,7 +1122,7 @@ def readings_hl_text(cells, n8, n9, add):
             c
             for c in univ
             if all(
-                corr[(c, n)] > corr[(c, "MP")]
+                corr[(c, n)] > corr[(c, "CM")]
                 for n in ("LB_b1", "LB_b2", "LB")
                 if (c, n) in corr
             )
@@ -1149,111 +1249,6 @@ def hl_key(r):
     )
 
 
-def cap_tok(reference, key, column):
-    return tok("cap", reference, key, column, rule="cap", derive=CAP_PREFIX[column])
-
-
-def hl_interval(g, k, r):
-    """The cells alpha_MU, HL_MU, the CI for alpha and the CI for the half-life of one
-    half-life result, read from the reference file g at key k; r is that row. A gapped
-    set's CI for alpha carries a double dagger."""
-    if r["mu_at_cap"] == "1":
-        a_mu = cell(cap_tok(g, k, "mu_at_cap"))
-    else:
-        a_mu = cell(tok("alpha_mu", g, k, "alpha_mu"))
-    hl_mu = cell(tok("hl", g, k, "hl_mu"))
-    if r["ci_above_cap"] == "1":
-        ci_a = cell(cap_tok(g, k, "ci_above_cap"))
-    else:
-        if r["upper_open"] == "1":
-            up = cap_tok(g, k, "upper_open")
-        elif r["upper_at_cap"] == "1":
-            up = cap_tok(g, k, "upper_at_cap")
-        else:
-            up = tok("node", g, k, "alpha_hi")
-        ci_a = cell(
-            lit("["), tok("node", g, k, "alpha_lo"), lit(", "), up, lit("]")
-        )
-    ci_h = cell(
-        lit("["),
-        tok("hl_node", g, k, "hl_lo"),
-        lit(", "),
-        tok("hl_node", g, k, "hl_hi"),
-        lit("]"),
-    )
-    return a_mu, hl_mu, ci_a, ci_h
-
-
-class Marks:
-    """The dagger (in N9 only) and double-dagger (gaps) marks of one table, and their
-    notes."""
-
-    def __init__(self, n8):
-        self.n8 = n8
-        self.marked = []  # currencies outside N8, in order of appearance
-        self.gaps = []  # the hl_cells keys of the rows that carry a double dagger
-
-    def dagger(self, c):
-        if c in self.n8:
-            return lit("")
-        if c not in self.marked:
-            self.marked.append(c)
-        return lit(r"$^\dagger$")
-
-    def gap(self, r):
-        if r["n_gaps"] in ("", "0"):
-            return lit("")
-        k = hl_key(r)
-        if k not in self.gaps:
-            self.gaps.append(k)
-        return lit(r"$^\ddagger$")
-
-    def notes(self, tb):
-        if self.marked:
-            parts = [lit(r"$^\dagger$ ")]
-            for i, c in enumerate(self.marked):
-                k = dict(currency=c)
-                parts += ([lit("; ")] if i else []) + [
-                    tok(
-                        "label",
-                        "candidates.csv",
-                        k,
-                        "currency",
-                        "derived",
-                        derive="text",
-                    ),
-                    lit(": "),
-                    tok(
-                        "label",
-                        "candidates.csv",
-                        k,
-                        "C6_5",
-                        "derived",
-                        derive="n9_only",
-                    ),
-                ]
-            tb.note(parts + [lit(".")])
-        if self.gaps:
-            parts = [
-                lit(
-                    r"$^\ddagger$ the accepted set has gaps (grid nodes rejected "
-                    r"inside it): "
-                )
-            ]
-            for i, k in enumerate(self.gaps):
-                parts += ([lit("; ")] if i else []) + [
-                    tok(
-                        "label", "hl_cells.csv", k, "currency", "derived", derive="text"
-                    ),
-                    lit(" " + k["model"]),
-                ]
-                parts += [
-                    lit(r" at $\alpha$ = "),
-                    tok("node", "hl_cells.csv", k, "gaps", "derived", derive="gaps"),
-                ]
-            tb.note(parts + [lit(".")])
-
-
 def verdict_shown(reject, stat, thr):
     """Whether a verdict shows strictly in printed numbers: reject iff stat < thr."""
     s, t = Decimal(stat), Decimal(thr)
@@ -1336,10 +1331,10 @@ def p_se(reference, key, pcol, secol):
 
 
 def paper_cur(g, k, c, n8):
-    """The currency cell of a supplement table: its code, with a dagger outside N8."""
+    """The currency cell of a stab_app_*.tex table: its code, with the note mark a outside N8."""
     return cell(
         tok("label", g, k, "currency", "derived", derive="text"),
-        lit("" if c in n8 else PAPER_DAGGER),
+        lit("" if c in n8 else NOTE_A),
     )
 
 
@@ -1365,169 +1360,65 @@ def tables(src, n8, n9, rend):
     out = []
     null = {r["currency"]: r for r in src.rows["ppp_null.csv"] if r["E"] == "1"}
 
-    def cur(g, k, c, marks):
-        return cell(
-            tok("label", g, k, "currency", "derived", derive="text"), marks.dagger(c)
-        )
-
-    # ---- tab:ppp
+    # ---- tab_ppp.tex: Table 4 of the article, column I, the size of I, II and III of MZ_t
+    # beside I, II and III of P_T (ppp_pt_sets.csv, design E); a $^{*}$ after a statistic
+    # or a p-value marks a rejection at 5% (its flag); the currencies of N9 outside N8 carry
+    # the note mark a; the notes belong to the caption of Table 4
     tb = Table(
         "tab:ppp",
         "tab_ppp.tex",
-        "l" + "c" * 20,
-        r" & \multicolumn{14}{c}{E} & \multicolumn{6}{c}{S5} \\ "
-        r"\cmidrule(lr){2-15}\cmidrule(lr){16-21}"
+        "llrrrrrrrr",
+        r"& & & \multicolumn{4}{c}{$\mathrm{MZ}_t$} & \multicolumn{3}{c}{$P_T$} \\"
         "\n"
-        r" & $\tau$ & $\hat p$ & MZ$_t$ & (I) & size (I) & cv (II) & $p$ (II) & (II)"
-        r" & $\bar c_{\frac{1}{2}}$ & MZ$_t(\bar c_{\frac{1}{2}})$ & cv (III)"
-        r" & $p$ (III) & (III) & $p_{\mathrm{BB}}$"
-        r" & $\tau$ & MZ$_t$ & $p$ (II) & (I) & (II) & (III)",
+        r"\cmidrule(lr){4-7}\cmidrule(lr){8-10}"
+        "\n"
+        r"& & & I & Size of I & II & III & I & II & III \\"
+        "\n"
+        r"Currency & Breaks & $\hat p$ & statistic & (\%) & $p$ & $p$ & statistic & $p$ & $p$",
     )
-    marks, stars = Marks(n8), Stars()
     for c in order:
         g, k = "ppp_null.csv", dict(currency=c, E="1")
-        s5g, s5 = "ppp_sets.csv", dict(set="S5", currency=c)
-        if null[c]["status"] != "ok":
-            status_row(tb, [cur(g, k, c, marks)], g, k, 20)
+        pg, pk = "ppp_pt_sets.csv", dict(set="E", currency=c)
+        first = [paper_cur(g, k, c, n8)]
+        if null[c]["status"] != "ok" or src.cell(pg, pk, "status") != "ok":
+            status_row(tb, first, g, k, 9)
             continue
-        bbk = dict(currency=c)
-        bb = [r for r in src.rows["ppp_berger_boos_summary.csv"] if r["currency"] == c][
-            0
-        ]
-        if bb["status"] == "ok":
-            pbb = p_se("ppp_berger_boos_summary.csv", bbk, "p_BB", "p_max_se")
-        else:
-            pbb = cell(
-                tok(
-                    "label",
-                    "ppp_berger_boos_summary.csv",
-                    bbk,
-                    "status",
-                    "derived",
-                    derive="na",
-                )
-            )
-        m_i = stars.check(rend, g, k, "reject_I", [("mzt_I", "stat", CV_ASY, None)])
-        m_ii = stars.check(
-            rend,
-            g,
-            k,
-            "reject_II",
-            [
-                ("mzt_I", "stat", ("cv_II", "cv"), None),
-                ("p_II", "p", "0.05", "p_II_se"),
-            ],
-        )
-        m_iii = stars.check(
-            rend,
-            g,
-            k,
-            "reject_III",
-            [
-                ("mzt_III", "stat", ("cv_III", "cv"), None),
-                ("p_III", "p", "0.05", "p_III_se"),
-            ],
-        )
-        row = [
-            cur(g, k, c, marks),
-            cell(
-                tok(
-                    "int",
-                    "ppp_sets.csv",
-                    dict(set="E", currency=c),
-                    "tau",
-                    "derived",
-                    derive="bars",
-                )
-            ),
-            cell(tok("int", g, k, "p_hat")),
-            cell(tok("stat", g, k, "mzt_I")),
-            cell(tok("label", g, k, "reject_I", rule="verdict"), m_i),
-            cell(tok("level", g, k, "size_I", se=(g, k, "size_I_se"))),
-            cell(tok("cv", g, k, "cv_II", se=(g, k, "cv_II_se"))),
-            p_se(g, k, "p_II", "p_II_se"),
-            cell(tok("label", g, k, "reject_II", rule="verdict"), m_ii),
-            cell(tok("cbar", g, k, "cbar_half")),
-            cell(tok("stat", g, k, "mzt_III")),
-            cell(tok("cv", g, k, "cv_III", se=(g, k, "cv_III_se"))),
-            p_se(g, k, "p_III", "p_III_se"),
-            cell(tok("label", g, k, "reject_III", rule="verdict"), m_iii),
-            pbb,
-        ]
-        if src.cell(s5g, s5, "status") != "ok":
-            row += [
-                [("lit", r"\multicolumn{6}{l}{")]
-                + cell(tok("label", s5g, s5, "status", "derived", derive="text"))
-                + [("lit", "}")]
-            ]
-        else:
-            s_i = stars.check(
-                rend, s5g, s5, "reject_I", [("mzt_I", "stat", CV_ASY, None)]
-            )
-            s_ii = stars.check(
-                rend, s5g, s5, "reject_II", [("p_II", "p", "0.05", "p_II_se")]
-            )
-            row += [
-                cell(tok("int", s5g, s5, "tau", "derived", derive="bars")),
-                cell(tok("stat", s5g, s5, "mzt_I")),
-                p_se(s5g, s5, "p_II", "p_II_se"),
-                cell(tok("label", s5g, s5, "reject_I", rule="verdict"), s_i),
-                cell(tok("label", s5g, s5, "reject_II", rule="verdict"), s_ii),
-                cell(tok("label", s5g, s5, "reject_III", rule="verdict")),
-            ]
-        tb.row(row)
-    marks.notes(tb)
 
-    def lab_ppp(g, k):
-        s = "E" if g == "ppp_null.csv" else k["set"]
-        return [
-            tok("label", g, k, "currency", "derived", derive="text"),
-            lit(", "),
-            tok(
-                "label",
-                "ppp_sets.csv",
-                dict(set=s, currency=k["currency"]),
-                "set",
-                "derived",
-                derive="text",
-            ),
-        ]
+        def star(gg, kk, flag):
+            return tok("label", gg, kk, flag, rule="star", derive="1")
 
-    stars.notes(tb, lab_ppp)
+        tb.row(
+            first
+            + [
+                cell(
+                    tok(
+                        "int",
+                        "ppp_sets.csv",
+                        dict(set="E", currency=c),
+                        "tau",
+                        "derived",
+                        derive="bars",
+                    )
+                ),
+                cell(tok("int", g, k, "p_hat", math_=False)),
+                cell(tok("stat", g, k, "mzt_I"), star(g, k, "reject_I")),
+                cell(tok("size_pct", g, k, "size_I", rule="pct", se=(g, k, "size_I_se"),
+                         math_=False)),
+                cell(tok("p", g, k, "p_II", se=(g, k, "p_II_se"), math_=False),
+                     star(g, k, "reject_II")),
+                cell(tok("p", g, k, "p_III", se=(g, k, "p_III_se"), math_=False),
+                     star(g, k, "reject_III")),
+                cell(tok("stat", pg, pk, "pt_I"), star(pg, pk, "reject_pt_I")),
+                cell(tok("p", pg, pk, "p_pt_II", se=(pg, pk, "p_pt_II_se"), math_=False),
+                     star(pg, pk, "reject_pt_II")),
+                cell(tok("p", pg, pk, "p_pt_III", se=(pg, pk, "p_pt_III_se"),
+                         math_=False),
+                     star(pg, pk, "reject_pt_III")),
+            ]
+        )
     out.append(tb)
 
-    cells_ = src.rows["hl_cells.csv"]
-    # ---- stab:app-hl
-    tb = Table(
-        "stab:app-hl",
-        "stab_app_hl.tex",
-        "llcccccc",
-        r" & model & $\hat p$ & $\hat\alpha_{\mathrm{OLS}}$"
-        r" & $\hat\alpha_{\mathrm{MU}}$ & HL$_{\mathrm{MU}}$ & CI for $\alpha$"
-        r" & CI for the half-life",
-    )
-    marks = Marks(n8)
-    for c in order:
-        for j, mo in enumerate(("LB", "MP")):
-            r = hl_cell("rec", mo, f"{mo}@E", cells_, c)
-            g, k = "hl_cells.csv", hl_key(r)
-            first = cur(g, k, c, marks) if j == 0 else cell(lit(""))
-            a_mu, hl_mu, ci_a, ci_h = hl_interval(g, k, r)
-            tb.row(
-                [
-                    first,
-                    cell(lit(mo)),
-                    cell(tok("int", g, k, "p")),
-                    cell(tok("alpha_ols", g, k, "alpha_ols")),
-                    a_mu,
-                    hl_mu,
-                    ci_a + [marks.gap(r)],
-                    ci_h,
-                ]
-            )
-    marks.notes(tb)
-    out.append(tb)
-
+    out.append(table_app_hl(src, n8, n9))
     out.append(table_app_corr(src, n8, n9))
     out.append(table_app_sets(src, n8, n9))
     out.append(table_app_dates(src))
@@ -1536,11 +1427,11 @@ def tables(src, n8, n9, rend):
     return out
 
 
-# ================================================================== supplement tables
+# ================================================================== stab_app_*.tex tables
 def design_power_members(src, order):
     """The members of the class 'level' (power and size levels) that no table prints
     in this class (the power of (II) at each h and its band mean appear in
-    stab:app-power at three decimals, class level3; those of (III) in no table):
+    stab_app_power.tex at three decimals, class level3; those of (III) in no table):
     the power of (II) and (III) at each h = 3, 4, 5 of the design (ppp_power.csv; a
     currency and h whose rows are not ok have none) and their band means
     (ppp_power_band.csv), currency by currency in the order of the rows. Their se
@@ -1579,18 +1470,114 @@ def design_power_members(src, order):
     return out
 
 
+def table_app_hl(src, n8, n9):
+    """stab_app_hl.tex, Table S4 of the supplement as printed: per currency of N9 (in
+    the order of candidates.csv) a row of p_hat (ppp_sets.csv, E), alpha_OLS (CM, LB),
+    the correction alpha_GB - alpha_OLS of the recursive scheme (CM, LB; the hl_text
+    readings) and the grid-bootstrap half-life of the recursive and of the wild scheme
+    (CM, LB; hl_cells.csv, specifications CM@E and LB@E), with the 95% interval of each
+    half-life on a second row in \\scriptsize. An interval whose upper end alpha is at or
+    beyond 1 (its half-life infinite) prints as [a,\\infty); a grid-bootstrap alpha at
+    or beyond 1 prints as \\infty. The caption and the note are those of Table S4."""
+    constants(src)
+    cells_ = src.rows["hl_cells.csv"]
+    rt, hc, ps = "readings_tables.csv", "hl_cells.csv", "ppp_sets.csv"
+    tb = Table(
+        "stab:app-hl",
+        "stab_app_hl.tex",
+        "lcrrrrrrrr",
+        r"& & \multicolumn{2}{c}{$\hat\alpha$} & \multicolumn{2}{c}{Correction}"
+        r" & \multicolumn{2}{c}{GB, recursive} & \multicolumn{2}{c}{GB, wild} \\"
+        "\n"
+        r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}"
+        "\n"
+        r"Currency & $\hat p$ & CM & LB & CM & LB & CM & LB & CM & LB",
+    )
+    hl_mod = "mlb/ppp_half_lives.py"
+    tb.pre = [
+        [txt(r"\begin{table}[!htb]")],
+        [txt(r"\centering")],
+        [txt(r"\footnotesize")],
+        [txt(r"\setlength{\tabcolsep}{3.5pt}")],
+        [txt(r"\caption{Half-lives under design~E. $\hat\alpha$: least-squares sum of the")],
+        [txt(r"autoregressive coefficients of the AR($\hat p+1$) in levels; correction:")],
+        [txt(r"$\alpha_{\mathrm{GB}}-\hat\alpha$ under the recursive scheme; GB:")],
+        [txt(r"half-life from the grid bootstrap,")],
+        [txt(r"$\ln0.5/\ln\alpha_{\mathrm{GB}}$, in years, with the $"),
+         tok("int", hl_mod, dict(constant="LEVEL"), "value", rule="pct", math_=False),
+         txt(r"\%$ interval below it.")],
+        [txt(r"CM: constant mean; LB: level shifts at the E dates; both at the E sieve")],
+        [txt(r"order~$\hat p$.}")],
+        [txt(r"\label{stab:app-hl}")],
+    ]
+    marked = []
+    for c in n9:
+        kp = dict(set="E", currency=c)
+        mp = hl_cell("rec", "CM", "CM@E", cells_, c)
+        lb = hl_cell("rec", "LB", "LB@E", cells_, c)
+        first = [cell(tok("label", ps, kp, "currency", "derived", derive="text"),
+                      lit("" if c in n8 else NOTE_A)),
+                 cell(tok("int", ps, kp, "p_hat", math_=False))]
+        if c not in n8 and c not in marked:
+            marked.append(c)
+        second = [cell(lit("")), cell(lit(""))]
+        for r in (mp, lb):
+            first.append(cell(tok("alpha_ols", hc, hl_key(r), "alpha_ols", math_=False)))
+            second.append(cell(lit("")))
+        for name in ("CM", "LB"):
+            k = dict(block="hl_text", reading=f"corr_{name}", currency=c)
+            first.append(cell(tok("corr", rt, k, "value", math_=False)))
+            second.append(cell(lit("")))
+        for scheme in ("rec", "wild"):
+            for mo in ("CM", "LB"):
+                r = hl_cell(scheme, mo, f"{mo}@E", cells_, c)
+                k = hl_key(r)
+                if r["ci_above_cap"] == "1" or r["hl_lo"] in ("", "nan"):
+                    raise SystemExit(f"stab_app_hl.tex: {k}: no interval to print")
+                first.append(cell(tok("hl", hc, k, "hl_mu")))
+                second.append(cell(
+                    lit(r"{\scriptsize $["),
+                    tok("hl_node", hc, k, "hl_lo", math_=False),
+                    lit(","),
+                    tok("hl_node", hc, k, "hl_hi", math_=False),
+                    lit(")$}" if r["hl_hi"] == "inf" else "]$}"),
+                ))
+        tb.row(first)
+        tb.row(second)
+    post = [
+        [txt(r"\par\medskip")],
+        [txt(r"\begin{minipage}{0.95\linewidth}\footnotesize")],
+        [tok("int", hl_mod, dict(constant="B_MAIN"), "value", rule="thousands"),
+         txt(r" bootstrap replications per grid node; nodes $\alpha=k/"),
+         tok("int", hl_mod, dict(constant="STEP"), "value", math_=False),
+         txt("$ up to")],
+        [txt(r"the cap $\alpha="),
+         tok("cap", hl_mod, dict(constant="CAP"), "value", math_=False),
+         txt(r"$. An interval written $[a,\infty)$ has its upper end at or")],
+    ]
+    last = [txt(r"beyond $\alpha=1$.")]
+    if marked:
+        last += [txt(" " + NOTE_A),
+                 tok("label", "candidates.csv", dict(currency=marked[0]), "C6_5",
+                     "derived", derive="n9_only"),
+                 lit(".")]
+    post += [last, [txt(r"\end{minipage}")], [txt(r"\end{table}")]]
+    tb.post = post
+    return tb
+
+
 def table_app_corr(src, n8, n9):
-    """stab:app-corr from the hl_text readings: the correction per dummy model, --
-    where the currency has one E date."""
+    """stab_app_corr.tex (not printed in the supplement) from the hl_text readings: the
+    correction per dummy model, -- where the currency has one E date."""
     rt = "readings_tables.csv"
     tb = Table(
-        "stab:app-corr",
+        "app-corr",
         "stab_app_corr.tex",
         "lcccc",
         "Currency & none & first date only & second date only & all E dates",
     )
     for c in n9:
-        k0 = dict(block="hl_text", reading="corr_MP", currency=c)
+        k0 = dict(block="hl_text", reading="corr_CM", currency=c)
         row = [paper_cur(rt, k0, c, n8)]
         for name, _, _ in CORR_COLS:
             k = dict(block="hl_text", reading=f"corr_{name}", currency=c)
@@ -1602,29 +1589,97 @@ def table_app_corr(src, n8, n9):
     return tb
 
 
+def constants(src):
+    """The parameters of the computations that the captions and notes print, as rows of
+    a pseudo-reference named after their module (constant, value)."""
+    src.rows.setdefault("mlb/ppp_tables.py", [dict(constant="LEVEL", value=str(LEVEL))])
+    if "mlb/ppp_half_lives.py" not in src.rows:
+        from mlb import ppp_half_lives as PH  # its import of this module is complete
+
+        cap = f"{Decimal(PH.K_CAP) / PH.STEP:f}"
+        if cap != CAP:
+            raise SystemExit(f"the cap of mlb/ppp_half_lives.py {cap} != {CAP}")
+        src.rows["mlb/ppp_half_lives.py"] = [
+            dict(constant="B_MAIN", value=str(PH.B_MAIN)),
+            dict(constant="LEVEL", value=str(PH.LEVEL)),
+            dict(constant="STEP", value=str(PH.STEP)),
+            dict(constant="CAP", value=cap),
+        ]
+
+
+def pt_design_row(src, c, st):
+    """The P_T row of currency c under design st (ppp_pt_sets.csv, or ppp_pt_sj.csv for
+    S-JST), or None when the P_T files are not among the sources."""
+    g = "ppp_pt_sj.csv" if st == "S-JST" else "ppp_pt_sets.csv"
+    if g not in src.rows:
+        return None
+    k = dict(currency=c) if st == "S-JST" else dict(set=st, currency=c)
+    hit = [r for r in src.rows[g] if all(r[a] == b for a, b in k.items())]
+    if len(hit) != 1:
+        raise SystemExit(f"{g}: {len(hit)} rows for {k}")
+    return g, k, hit[0]
+
+
+def pt_only(src, c, st):
+    """Whether, in column II of design st, P_T rejects at 5% and MZ_t does not (the
+    note mark b of Table S3)."""
+    r = design_row(src, c, st)[2]
+    pt = pt_design_row(src, c, st)
+    return (r["status"] == "ok" and r["reject_II"] == "0" and pt is not None
+            and pt[2]["reject_pt_II"] == "1")
+
+
 def table_app_sets(src, n8, n9):
-    """stab:app-sets: per currency a row of p (II) with its star (n.v. or -- without a
-    verdict) and a row of the break years where they differ from E."""
+    """stab_app_sets.tex, Table S3 of the supplement as printed (its caption and note
+    too): per currency a row of p (II) of MZ_t with its star (n.v. or -- without a
+    verdict) and the note mark b where P_T rejects in column II and MZ_t does not
+    (ppp_pt_sets.csv, ppp_pt_sj.csv; the note gives P_T's p of those cells), and a row
+    of the break years where they differ from E."""
+    constants(src)
     tb = Table(
         "stab:app-sets",
         "stab_app_sets.tex",
         "lccccccc",
         "Currency & " + " & ".join(PAPER_SETS),
     )
+    tb.pre = [
+        [txt(r"\begin{table}[!htb]")],
+        [txt(r"\centering")],
+        [txt(r"\footnotesize")],
+        [txt(r"\setlength{\tabcolsep}{4pt}")],
+        [txt(r"\caption{Column~II under design~E, the four sensitivity designs S1--S4, and")],
+        [txt(r"the crisis design S-JST. First row of each")],
+        [txt(r"currency: $\mathrm{MZ}_t$ $p$-value, $^{*}$rejection at $"),
+         tok("int", "mlb/ppp_tables.py", dict(constant="LEVEL"), "value", rule="pct",
+             math_=False),
+         txt(r"\%$; second row: the")],
+        [txt(r"break years (two digits) where they differ from~E. The universe and $\bar c$")],
+        [txt(r"of each column are those of E; $\hat p$ is re-selected per design.}")],
+        [txt(r"\label{stab:app-sets}")],
+    ]
+    marked, ddag, nv = [], [], False
     for c in n9:
         eg, ek, e = design_row(src, c, "E")
         first, years = [paper_cur(eg, ek, c, n8)], [cell(lit(r"{\scriptsize}"))]
+        if c not in n8 and c not in marked:
+            marked.append(c)
         for st in PAPER_SETS:
             g, k, r = design_row(src, c, st)
             if r["status"] == "ok":
-                first.append(
-                    cell(
-                        tok("p3", g, k, "p_II", se=(g, k, "p_II_se"), math_=False),
-                        tok("label", g, k, "reject_II", rule="star", derive="1"),
-                    )
-                )
+                parts = [
+                    tok("p3", g, k, "p_II", se=(g, k, "p_II_se"), math_=False),
+                    tok("label", g, k, "reject_II", rule="star", derive="1"),
+                ]
+                pt = pt_design_row(src, c, st) if r["reject_II"] == "0" else None
+                if pt is not None and pt[2].get("reject_pt_II") in ("0", "1"):
+                    parts.append(tok("label", pt[0], pt[1], "reject_pt_II", rule="mark",
+                                     derive="b"))
+                    if pt[2]["reject_pt_II"] == "1":
+                        ddag.append((PAPER_SETS.index(st), n9.index(c), st, pt))
+                first.append(cell(*parts))
             else:
                 how = "no_event" if r["status"].startswith("no event") else "nv"
+                nv = nv or how == "nv"
                 first.append(cell(tok("label", g, k, "status", "derived", derive=how)))
             shown = st == "E" or (r["tau"] and r["tau"] != e["tau"])
             years.append(
@@ -1640,20 +1695,57 @@ def table_app_sets(src, n8, n9):
             )
         tb.row(first)
         tb.row(years)
+    # the note: the replications (R of ppp_null.csv; check_paper: one R for every row of
+    # ppp_null.csv and every simulated row of sj_null.csv), the note mark a, the cells of
+    # the note mark b in the order of the columns, and n.v.
+    note = [txt(r"\par\medskip")], [txt(r"\begin{minipage}{0.95\linewidth}\footnotesize")]
+    tb.post = list(note) + [
+        [tok("int", "ppp_null.csv", dict(currency=n9[0], E="1"), "R", rule="thousands"),
+         txt(" null replications per configuration; designs sharing a")],
+        [txt("configuration share its draws.")],
+    ]
+    line = []
+    if marked:
+        line += [txt(NOTE_A),
+                 tok("label", "candidates.csv", dict(currency=marked[0]), "C6_5",
+                     "derived", derive="n9_only"), txt(".")]
+    tail = []
+    if ddag:
+        line += [txt((" " if line else "") + MARKS["b"] + "$P_T$ rejects in column~II")]
+        tail = [txt("(")]
+        for i, (_, _, st, (g, k, _)) in enumerate(sorted(ddag)):
+            tail += [txt("; " if i else "$p="),
+                     *([txt("$")] if i else []),
+                     tok("p3", g, k, "p_pt_II", se=(g, k, "p_pt_II_se"), math_=False),
+                     txt("$ for "),
+                     tok("label", g, k, "currency", "derived", derive="text"),
+                     txt(" under "),
+                     tok("label", g, k, "set", "derived", derive="text")
+                     if st != "S-JST" else txt("S-JST")]
+        tail += [txt(")."), txt(" n.v.: no verdict (BIC" if nv else "")]
+    if line:
+        tb.post.append(line)
+    if tail:
+        tb.post.append(tail)
+    if nv:
+        tb.post.append([txt("sieve not stationary)." if ddag else
+                            "n.v.: no verdict (BIC sieve not stationary).")])
+    tb.post += [[txt(r"\end{minipage}")], [txt(r"\end{table}")]]
     return tb
 
 
 def table_app_dates(src):
-    """stab:app-dates: per candidate (candidates.csv) the E break years, m, the
-    spacing, C4's kappa2, C6's W, simulated cv and p (* where C6 rejects at 5%), the
+    """stab_app_dates.tex (not printed in the supplement): per candidate
+    (candidates.csv) the E break years, m, the
+    spacing, C5's kappa2, C6's W, simulated cv and p (* where C6 rejects at 5%), the
     chi2(m) p-value and the size of that reference at 5% (gate_sizes.csv)."""
     cand, gs, cv6 = "candidates.csv", "gate_sizes.csv", "c6_critical_values.csv"
     rt = "readings_tables.csv"
     tb = Table(
-        "stab:app-dates",
+        "app-dates",
         "stab_app_dates.tex",
         "llcccrrccc",
-        r"& & & & C4 & \multicolumn{3}{c}{C6, simulated}"
+        r"& & & & C5 & \multicolumn{3}{c}{C6, simulated}"
         r" & \multicolumn{2}{c}{C6, $\chi^2(m)$} \\"
         "\n"
         r"\cmidrule(lr){5-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}"
@@ -1708,11 +1800,12 @@ def table_app_dates(src):
 
 
 def table_app_power(src, n8, n9):
-    """stab:app-power: per currency the power of (II) at h = 3, 4, 5 (main arm), its
-    band mean, and the band mean with the stationary initial condition."""
+    """stab_app_power.tex (not printed in the supplement): per currency the power of
+    (II) at h = 3, 4, 5 (main arm), its band mean, and the band mean with the
+    stationary initial condition."""
     pw, bd = "ppp_power.csv", "ppp_power_band.csv"
     tb = Table(
-        "stab:app-power",
+        "app-power",
         "stab_app_power.tex",
         "lccccc",
         r"& \multicolumn{3}{c}{Power} & & Band, \\"
@@ -1729,32 +1822,33 @@ def table_app_power(src, n8, n9):
         ]
         for g, k, col in keys:
             if src.cell(g, k, "status") != "ok":
-                raise SystemExit(f"stab:app-power: {g} {k} has status not ok")
+                raise SystemExit(f"app-power: {g} {k} has status not ok")
             row.append(cell(tok("level3", g, k, col, se=(g, k, "se"), math_=False)))
         tb.row(row)
     return tb
 
 
 def table_app_count():
-    """stab:app-count: the joint law of K over N8 (u0 = 0) at kappa = 0, 1 under the
+    """stab_app_count.tex (not printed in the supplement): the joint law of K over N8
+    (u0 = 0) at w = 0, 1 under the
     null and at h = 3, 4, 5: E[K], P(K = 0), P(K <= K_obs), and P(K <= K_obs) with the
     stationary initial condition (-- under the null)."""
     law = "ppp_count_law.csv"
     tb = Table(
-        "stab:app-count",
+        "app-count",
         "stab_app_count.tex",
         "llcccc",
         r"& & \multicolumn{3}{c}{$u_0=0$} & stationary $u_0$ \\"
         "\n"
         r"\cmidrule(lr){3-5}\cmidrule(lr){6-6}"
         "\n"
-        r"$h$ & $\kappa$ & $E[K]$ & $P(K=0)$ & $P(K\le1)$ & $P(K\le1)$",
+        r"$h$ & $w$ & $E[K]$ & $P(K=0)$ & $P(K\le1)$ & $P(K\le1)$",
     )
     for i, h in enumerate(("H0",) + H):
         if i:
             tb.space()
         for kappa in ("0", "1"):
-            k = dict(universe="N8", h=h, kappa=kappa, arm="u0zero")
+            k = dict(universe="N8", h=h, w=kappa, arm="u0zero")
             if kappa != "0":
                 first = cell(lit(""))
             elif h == "H0":
@@ -1765,7 +1859,7 @@ def table_app_count():
             tb.row(
                 [
                     first,
-                    cell(tok("int", law, k, "kappa", math_=False)),
+                    cell(tok("int", law, k, "w", math_=False)),
                     cell(tok("ek", law, k, "EK", se=(law, k, "EK_se"), math_=False)),
                     cell(
                         tok("level3", law, k, "P0", se=(law, k, "P0_se"), math_=False)
@@ -1813,14 +1907,6 @@ def check_tokens(src, texts, prov):
                 f"value_full {p['value_full']!r}"
             )
             continue
-        if rule == "cap":  # the flag set, and the prefix its column names
-            want = f"${CAP_PREFIX[p['reference_column']]}{CAP}$"
-            if got != "1" or p["printed"] != want:
-                probs.append(
-                    f"{p['table_file']} row {p['body_row']}: cap token "
-                    f"{p['printed']!r} on {p['reference_column']} = {got!r}"
-                )
-            continue
         if rule in ("copy", "copy_floor"):
             d = p["decimals_printed"]
             want = (
@@ -1833,6 +1919,9 @@ def check_tokens(src, texts, prov):
             if rule == "copy_floor" and not is_inf(got):
                 want = floor_mark(got, want, int(d))
             ok = p["printed"] in (f"${want}$", want)
+        elif rule == "pct":
+            want = rnd(f"{Decimal(got) * 100:f}", int(p["decimals_printed"]))
+            ok = p["printed"] in (f"${want}$", want)
         elif rule == "full":
             ok = p["printed"] == f"${got}$"
         elif rule == "se":
@@ -1842,6 +1931,11 @@ def check_tokens(src, texts, prov):
         elif rule.startswith("star:"):
             trig = rule.split(":", 1)[1]
             ok = got in ("0", "1") and p["printed"] == (STAR if got == trig else "")
+        elif rule.startswith("mark:"):
+            mark = MARKS[rule.split(":", 1)[1]]
+            ok = got in ("0", "1") and p["printed"] == (mark if got == "1" else "")
+        elif rule == "thousands":
+            ok = p["printed"] in (f"${thousands(got)}$", thousands(got))
         elif rule.startswith("derived:"):
             ok = p["printed"] == tex_escape(DERIVE[rule.split(":", 1)[1]](got))
         else:
@@ -1856,6 +1950,24 @@ def check_tokens(src, texts, prov):
         by_file.setdefault(p["table_file"], []).append(p)
     for fname, text in texts.items():
         lines = text.split("\n")
+        # the lines before and after the tabular: each its tokens, in order
+        beg = next(i for i, ln in enumerate(lines) if ln.startswith(r"\begin{tabular}"))
+        end = lines.index(r"\end{tabular}")
+        first = 1 if lines[0].startswith("% ") else 0  # a fragment's comment line
+        around = {f"pre{i}": ln for i, ln in enumerate(lines[first:beg], start=1)}
+        around.update({f"post{i}": ln for i, ln in
+                       enumerate([x for x in lines[end + 1:] if x], start=1)})
+        pos = {}
+        for p in by_file.get(fname, []):
+            row = str(p["body_row"])
+            if not row.startswith(("pre", "post")):
+                continue
+            ln = around.get(row)
+            i = -1 if ln is None else ln.find(p["printed"], pos.get(row, 0))
+            if i < 0:
+                probs.append(f"{fname} {row}: token {p['printed']!r} not found")
+                continue
+            pos[row] = i + len(p["printed"])
         body = lines[lines.index(r"\midrule") + 1 : lines.index(r"\bottomrule")]
         body = [ln for ln in body if ln not in (r"\midrule", SPACE)]
         toks = by_file.get(fname, [])
@@ -1870,8 +1982,13 @@ def check_tokens(src, texts, prov):
                 pos = i + len(p["printed"])
             rest = re.sub(r"\\multicolumn\{\d+\}", "", rest + ln[pos:])
             if any(ch.isdigit() for ch in rest) or r"\infty" in rest:
-                probs.append(f"{fname} row {n}: an unregistered digit in {rest!r}")
+                probs.append(f"{fname} row {n}: a digit not in a table's tokens in {rest!r}")
     return probs
+
+
+# the label of the counterfactual block of funnel.txt (mlb/admissible_universe.py)
+COUNTERFACTUAL = ("C6 against the asymptotic χ²(m) reference, 5% (the counterfactual "
+                  "of Section S4.1; no simulation uses this universe)")
 
 
 def funnel_blocks(text):
@@ -1925,16 +2042,16 @@ def check_consistency(src, n8, n9, rd_rows):
                             f"{u} {adj} {r['arm']}: {m['value']} != {r['value']}"
                         )
     fb = funnel_blocks(src.funnel)
-    reg = [r for r in rd_rows if r["block"] == "as_registered" and r["reading"] == "N"][
+    reg = [r for r in rd_rows if r["block"] == "c6_asymptotic" and r["reading"] == "N"][
         0
     ]
     want = {
         "main: 5%": n8,
-        "sensitivity: C4 and C6 at 1%": [
-            r["currency"] for r in cand if r["C4_1"] == "1" and r["C6_1"] == "1"
+        "sensitivity: C5 and C6 at 1%": [
+            r["currency"] for r in cand if r["C5_1"] == "1" and r["C6_1"] == "1"
         ],
-        "sensitivity: without C6 (C4 at 5%)": n9,
-        "as registered (C6 with the asymptotic chi2(m), 5%)": reg["currencies"].split(
+        "sensitivity: without C6 (C5 at 5%)": n9,
+        COUNTERFACTUAL: reg["currencies"].split(
             "|"
         ),
     }
@@ -1972,7 +2089,7 @@ def check_consistency(src, n8, n9, rd_rows):
                     probs.append(f"ppp_sets E {c} {f} differs from ppp_null")
         if not r["cfg"]:
             continue
-        for m in ("LB", "MP"):
+        for m in ("LB", "CM"):
             h = hl_cell("rec", m, f"{m}@{r['set']}", cells, c)
             if h["p"] != r["p_hat"]:
                 probs.append(
@@ -2068,9 +2185,9 @@ def check_consistency(src, n8, n9, rd_rows):
 # the hl_text readings that readings.csv also holds (its reading name)
 HL_TEXT_IN_READINGS = {
     "median_hl_mu_LB": "median_hl_mu_LB",
-    "median_hl_mu_MP": "median_hl_mu_MP",
+    "median_hl_mu_CM": "median_hl_mu_CM",
     "LB_unbounded": "LB_unbounded",
-    "MP_unbounded": "MP_unbounded",
+    "CM_unbounded": "CM_unbounded",
     "LB_meets_3_5": "LB_meet_3_5",
     "collapses": "collapse",
 }
@@ -2099,19 +2216,19 @@ def check_hl_text(src, n9, rd_rows):
             )
     if seen != 2 * 2 * len(HL_TEXT_IN_READINGS):
         probs.append(f"hl_text: {seen} readings compared with readings.csv")
-    for mo in ("LB", "MP"):
+    for mo in ("LB", "CM"):
         a, b = spec_cells(cells, "rec", mo), spec_cells(cells, "wild", mo)
         for c in n9:
             if a[c]["alpha_ols"] != b[c]["alpha_ols"]:
                 probs.append(f"hl_cells {mo}@E {c}: alpha_ols differs between schemes")
-    lb, mp = spec_cells(cells, "rec", "LB"), spec_cells(cells, "rec", "MP")
+    lb, mp = spec_cells(cells, "rec", "LB"), spec_cells(cells, "rec", "CM")
     b1 = spec_cells(cells, "rec", "LB", "LB_b1@E")
     b2 = spec_cells(cells, "rec", "LB", "LB_b2@E")
     for c in n9:
         dates = lb[c]["cfg"][1:].split("-")
         two = len(dates) == 2
         if len(dates) > 2:
-            probs.append(f"{c}: {len(dates)} E dates (stab:app-corr has two)")
+            probs.append(f"{c}: {len(dates)} E dates (app-corr has two)")
         if (c in b1) != two or (c in b2) != two:
             probs.append(f"{c}: single-date cells against {len(dates)} E dates")
             continue
@@ -2209,28 +2326,42 @@ def check_designs(src, n9, rd_rows):
     return probs
 
 
+# In Table 4 the Swiss franc's column-II p-value of MZ_t prints as the level itself with a
+# star, which the printed number does not show; the caption of Table 4 states it as 0.046.
+# check_paper exempts this entry from the rule that a star shows in its printed number.
+TAB_PPP_CAPTION_NOTES = (("ppp_null.csv", "currency=CHF;E=1", "p_II"),)
+# the asymptotic 5% values against which a star after a column-I statistic shows
+STAT_CV = {"mzt_I": CV_ASY, "pt_I": "3.26"}
+
+
 def check_paper(src, n9, prov):
-    """The supplement tables' marks: a star follows its p and shows in the printed p
-    against 0.05; the years of stab:app-sets print iff the design is E or its years
-    differ from E's."""
+    """The marks of Table 4 (tab_ppp.tex) and of the stab_app_*.tex tables: a star follows
+    its p (or, in Table 4, its column-I statistic) and shows in the printed number against
+    0.05 (or the statistic's asymptotic 5% value), but for the value that Table 4's
+    caption states to three decimals; the years of stab_app_sets.tex print iff the
+    design is E or its years differ from E's."""
     probs = []
     for i, p in enumerate(prov):
         if not p["rule"].startswith("star:"):
             continue
         q = prov[i - 1]
         where = f"{p['table_file']} row {p['body_row']}"
-        if (q["table_file"], q["body_row"], q["class"]) != (
-            p["table_file"],
-            p["body_row"],
-            "p3",
-        ):
+        allowed = ("p", "stat") if p["table_file"] == "tab_ppp.tex" else ("p3",)
+        if (q["table_file"], q["body_row"]) != (p["table_file"], p["body_row"]) or \
+                q["class"] not in allowed:
             probs.append(f"{where}: a star without its p")
             continue
         flag = "1" if p["printed"] else "0"
-        if not verdict_shown(flag, q["printed"], str(LEVEL)):
+        thr = STAT_CV[q["reference_column"]] if q["class"] == "stat" else str(LEVEL)
+        printed = q["printed"].strip("$")
+        if not verdict_shown(flag, printed, thr):
+            noted = (q["reference"], q["reference_key"], q["reference_column"])
+            if p["table_file"] == "tab_ppp.tex" and noted in TAB_PPP_CAPTION_NOTES and \
+                    Decimal(printed) == Decimal(thr):
+                continue
             probs.append(f"{where}: a star not shown")
     toks = [p for p in prov if p["table_file"] == "stab_app_sets.tex"]
-    if not toks:  # the table is not rendered (a partial render in a test)
+    if not toks:  # stab_app_sets.tex is not among the rendered tables
         return probs
     got = sorted(
         (p["reference"], p["reference_key"])
@@ -2246,6 +2377,57 @@ def check_paper(src, n9, prov):
                 want.append((g, key_str(k)))
     if got != sorted(want):
         probs.append("stab_app_sets.tex: the years printed are not the rule's")
+    # the note mark b: exactly the cells where P_T rejects in column II and MZ_t does
+    # not, each mark after its cell's p of MZ_t; P_T's verdict follows its rule
+    marked = sorted((p["reference"], p["reference_key"]) for p in toks
+                    if p["rule"] == "mark:b" and p["printed"])
+    pt_of = {"ppp_sets.csv": "ppp_pt_sets.csv", "sj_null.csv": "ppp_pt_sj.csv"}
+    for i, p in enumerate(prov):
+        if p["rule"] != "mark:b":
+            continue
+        q = prov[i - 2] if i >= 2 else {}  # the cell's p (II) of MZ_t, then its star
+        if (q.get("table_file"), q.get("body_row"), q.get("class"),
+                q.get("reference_column")) != (p["table_file"], p["body_row"], "p3", "p_II") \
+                or pt_of.get(q.get("reference")) != p["reference"] \
+                or q.get("reference_key") != p["reference_key"] \
+                or not prov[i - 1]["rule"].startswith("star:"):
+            probs.append(f"{p['table_file']} row {p['body_row']}: a note mark b of "
+                         f"{p['reference_key']} not after its cell's p")
+    rule = []
+    for c in n9:
+        for st in PAPER_SETS:
+            pt = pt_design_row(src, c, st)
+            if pt is None:
+                continue
+            g, k, r = pt
+            if r.get("reject_pt_II") in ("0", "1") and r.get("p_pt_II"):
+                if (r["reject_pt_II"] == "1") != (Decimal(r["p_pt_II"]) < LEVEL):
+                    probs.append(f"{g} {key_str(k)}: reject_pt_II is not p_pt_II < 0.05")
+            if pt_only(src, c, st):
+                rule.append((g, key_str(k)))
+    if marked != sorted(rule):
+        probs.append(f"stab_app_sets.tex: the note marks b {marked} are not the rule's "
+                     f"{sorted(rule)}")
+    # the replications of the note: one R for the null of every configuration
+    rs = {r["R"] for r in src.rows.get("ppp_null.csv", []) if "R" in r}
+    rs |= {r["R"] for r in src.rows.get("sj_null.csv", [])
+           if r.get("status") == "ok" and "R" in r}
+    if len(rs) > 1:
+        probs.append(f"stab_app_sets.tex: the null replications differ: {sorted(rs)}")
+    return probs
+
+
+def check_hl_intervals(texts):
+    """Table S4: an interval is written [a,\\infty) exactly when its upper end is infinite
+    (alpha at or beyond 1), and [a,b] otherwise. (A point estimate is a copy token:
+    check_tokens re-derives \\infty from an infinite hl_mu, and a finite one from its
+    value.)"""
+    probs = []
+    text = texts.get("stab_app_hl.tex", "")
+    for lo, hi, close in re.findall(r"\$\[([^,\]]*),([^\]\)]*)([\]\)])\$", text):
+        if (hi == r"\infty") != (close == ")"):
+            probs.append(f"stab_app_hl.tex: the interval [{lo},{hi}{close} is not closed "
+                         f"by its rule")
     return probs
 
 
@@ -2282,10 +2464,10 @@ def check_admission(src):
         if r["universe"] == "N8" and r["reading"] == "K_obs"
     ]
     for r in src.rows["ppp_count_law.csv"]:
-        if r["universe"] != "N8" or r["kappa"] not in ("0", "1"):
+        if r["universe"] != "N8" or r["w"] not in ("0", "1"):
             continue
         if [r["K_obs"]] != kobs or r["K_obs"] != "1" or r["n_nan"] != "0":
-            probs.append(f"ppp_count_law N8 {r['h']} {r['kappa']}: K_obs or NaN")
+            probs.append(f"ppp_count_law N8 {r['h']} {r['w']}: K_obs or NaN")
     return probs
 
 
@@ -2305,8 +2487,8 @@ def build(src):
     rd_rows = readings(src, n8, n9)
     rd_text = csv_text(READ_COLS, rd_rows)
     src.rows["readings_tables.csv"] = list(csv.DictReader(io.StringIO(rd_text)))
-    # the class digits come from the table cells (the notes print full precision) and
-    # from the members that no table prints in their class
+    # the class digits come from the table cells and from the members that no table
+    # prints in their class (design_power_members)
     pre = Renderer(src)
     pre.tables = tables(src, n8, n9, pre)
     pre.members = design_power_members(src, row_order(n8, n9))
@@ -2319,6 +2501,7 @@ def build(src):
         src, n8, n9, rd_rows
     )
     probs += check_paper(src, n9, prov)
+    probs += check_hl_intervals(texts)
     files = dict(texts)
     files["readings_tables.csv"] = rd_text
     files["tables_provenance.csv"] = csv_text(PROV_COLS, prov)
@@ -2356,6 +2539,8 @@ def default_paths():
         gate_sizes=str(paths.resolve("gate_sizes")),
         funnel=str(paths.resolve("sweep_funnel")),
         reference_tables=str(paths.resolve("tables")),
+        pt_sets=str(paths.resolve("ppp_pt_sets")),
+        pt_sj=str(paths.resolve("ppp_pt_sj")),
         out=str(paths.out_dir(SECTION) / "tables"),
     )
 
@@ -2387,6 +2572,8 @@ def main(argv=None):
         given["funnel"],
         given["crisis_design"],
         given["c6_cv"],
+        given["pt_sets"],
+        given["pt_sj"],
     )
     files, probs = build(src)
     if probs:

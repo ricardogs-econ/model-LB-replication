@@ -1,9 +1,9 @@
-"""Robust level-shift tests on the nine real exchange rates (supplement, section
-"Robust level-shift tests"; the article's paragraph on them).
+"""Robust level-shift tests on the nine real exchange rates (Section S4.5 of the
+supplement; the paragraph on them in Section 6.4 of the article).
 
 The series are q = ln X + p_US - p_i, 1973-2024 (T = 52), read from
-inputs/ppp_panel.csv. Each one goes through the port of the authors' MATLAB code in
-mlb/level_shifts.py:
+inputs/ppp_panel.csv. Each one goes through the Python translation of the authors'
+MATLAB code in mlb/level_shifts.py:
 
   * Harvey, Leybourne and Taylor (2010), the S_1, S_0 and union (U) tests at 5%,
     windows 0.10 (the value in the Carrion-i-Silvestre and Gadea application) and
@@ -16,10 +16,11 @@ mlb/level_shifts.py:
     counts and dates at 10% and 5%.
 
 All critical values are the authors' asymptotic ones (inputs/level_shift_cv/ and the
-constants of the port). The scale reference of the same paragraph: the 1986 change of
-q divided by the sample standard deviation of the 51 changes 1974-2024 (ddof = 1; the
-1986 change is not centered), and the 95% quantile of the largest |z| among 51
-independent standard normals, Phi^{-1}((1 + 0.95^(1/51)) / 2).
+constants in mlb/level_shifts.py). Section S4.5 also prints, for the yen, the Swiss
+franc and the Danish krone, the 1986 change of q divided by the sample standard
+deviation of the 51 changes 1974-2024 (ddof = 1; the 1986 change is not centered). The
+module also computes the 95% quantile of the largest |z| among 51 independent standard
+normals, Phi^{-1}((1 + 0.95^(1/51)) / 2), which the texts do not print.
 
 Outputs (output/bootstrap_empirical/robust_tests/ by default):
   level_shift_tests_long.csv  every output array of every call, long format
@@ -38,8 +39,10 @@ Outputs (output/bootstrap_empirical/robust_tests/ by default):
                               values: rows 1 (10%) and 2 (5%), columns 6 (UDmax) and
                               7 (WDmax) of cv_BP_1_Ftest_0_m_5.dat (_1) and
                               cv_BP_0_Ftest_0_m_5.dat (_0));
-  robust_tests_summary.csv    the numbers the paper prints from these tests, each with
-                              its full value and its printed form;
+  robust_tests_summary.csv    the counts, dates and statistics of these tests, each
+                              with its full value and a rounded or worded form (column
+                              short_form) and the section that states it (column
+                              where); Sections S4.5 and 6.4 print some of them;
   robust_level_shift.manifest.json  the run record: inputs' sha256 (LF bytes),
                               parameters, command.
 
@@ -289,7 +292,7 @@ def run(out):
                 "cv10_WDmax_0", "WDmax10_1_rej10", "WDmax10_0_rej10",
                 "WDmax05_1_rej05", "WDmax05_0_rej05"], ftest_rows)
     _write_csv(out / "robust_tests_summary.csv",
-               ["label", "value", "printed", "where"], numbers)
+               ["label", "value", "short_form", "where"], numbers)
     write_manifest(out, t, k_max)
     return numbers
 
@@ -330,11 +333,11 @@ def max_abs_normal_quantile(n, p):
 
 
 def summary_rows(curs, t, res_hlt, res_ftest, res_breaks, z86, years):
-    """The numbers the supplement section and the article sentence print from these
-    tests: (label, full value, printed form, where). The decisions of the sequential
-    tests and of the components of the HLT test are written with the statistics they
-    rest on."""
-    sup, art = "supplement ssub:app-robust", "article, robust level-shift sentence"
+    """The rows of robust_tests_summary.csv: (label, full value, printed form, where)
+    for the counts, dates and statistics of these tests, of which Sections S4.5 and 6.4
+    print some. The decisions of the sequential tests and of the components of the HLT
+    test are written with the statistics they rest on."""
+    sup, art = "Section S4.5", "Section 6.4"
     n_changes = t - 1
     hlt_series = {w: [c for c in curs if res_hlt[(c, w)]["nb_U"] > 0]
                   for w in WINDOWS}

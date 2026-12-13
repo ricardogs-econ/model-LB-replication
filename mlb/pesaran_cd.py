@@ -2,23 +2,26 @@
 
 ppp_application.py (stage data) calls the two functions below on the residuals of the
 univariate Model LB fits it has already computed: the first differences of the
-level-break residuals (Delta u_hat, design E) and the sieve residuals e_hat over the
-universe's common sample (Section S5.3, ssub:app-mult). No panel model is estimated:
+level-shift residuals (Delta u_hat, the OLS residuals, design E) and the residuals e_hat of
+the sieve regression (fitted to the series detrended under the null) over the
+universe's common sample (Section S4.2 of the supplement). No panel model is estimated:
 the dependence induced by the common (US-dollar) numeraire is reported, and inference
-is not built on it (under exogenous level breaks each statistic's limiting law is
+is not built on it (under exogenous level shifts each statistic's limiting law is
 invariant to the common level component, so the dependence bears only on the
 aggregate count).
 
-THE STATISTIC (Pesaran 2004, 2015). For N series with pairwise residual correlations
-rho_hat_ij over the T_ij overlapping periods,
+THE STATISTIC (Pesaran 2021, cited in Section S4.2). For N series with pairwise
+residual correlations rho_hat_ij over the T_ij overlapping periods,
 
     CD = sqrt( 2 / (N(N-1)) ) * sum_{i<j} sqrt(T_ij) * rho_hat_ij   ~  N(0,1)
 
 under H0: cross-sectional independence (E[rho_ij] = 0 for all i != j); |CD| large
-indicates cross-sectional dependence. It does not require T > N and is valid for the
-small-N, moderate-T panel here (N = 8 or 9, T = 52). cd_statistic also returns the
-two-sided p-value, the number of pairs and the mean and mean absolute pairwise
-correlations.
+indicates cross-sectional dependence. It does not require T > N. The standard normal
+law is a limit as N and T grow (Pesaran 2021, pp. 21-22); for small N, as here (N = 8 or
+9; levels 1973-2024, so T_ij = 51 for Delta u_hat and 50 for e_hat), the statistic has
+mean exactly zero under independence for every N and T (Theorem 1), and Pesaran's
+simulations (Table 1) start at N = 5. cd_statistic also returns the two-sided p-value, the
+number of pairs and the mean and mean absolute pairwise correlations.
 """
 
 from __future__ import annotations
@@ -53,7 +56,8 @@ def pairwise_corr(U: dict) -> tuple:
 
 def cd_statistic(rho: np.ndarray, Tij: np.ndarray) -> dict:
     """Pesaran CD = sqrt(2/(N(N-1))) * sum_{i<j} sqrt(T_ij) rho_ij ~ N(0,1).
-    Returns the statistic, two-sided p-value, and the average |rho|."""
+    Returns the statistic, its two-sided p-value, the number of pairs, and the mean and
+    mean absolute pairwise correlations."""
     N = rho.shape[0]
     iu = np.triu_indices(N, k=1)
     r = rho[iu]

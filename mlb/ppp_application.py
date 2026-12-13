@@ -1,33 +1,43 @@
 """The PPP application: unit-root tests, the band's power, the law of the number of
 rejections and the sensitivity sets.
 
-The producer of tab:ppp's columns (I), (II) and (III), the
-true size of (I), the Berger-Boos p-values, the power at the Rogoff band's half-lives
-and its sensitivities, the joint law of the number of rejections K, Pesaran's CD
-and the mean residual correlation, and the per-set rows of the supplement. The
-half-lives are mlb/ppp_half_lives.py.
+The producer of the MZ_t columns (I), (II) and (III) of Table 4 and of its column "Size
+of I" (Section 6.2 of the article); of the Holm-adjusted p-values, the law of the number
+of rejections K under a unit root, Pesaran's CD with the mean residual correlation and the
+Berger-Boos p-values of MZ_t (Section S4.2 of the supplement); of the power at the Rogoff
+band's half-lives, its sensitivities and the law of K at those half-lives (Section S4.3);
+and of the entries of designs E and S1-S4 of Table S3 (Section S4.4; the S-JST column is
+mlb/ppp_sj.py). The half-lives are mlb/ppp_half_lives.py.
 
 Stages (each reads the outputs of the stages before it from --out-dir):
 
     design    the exact cbar_half (envelope_exact, Imhof) of every configuration of E
-              and S1-S5; reads only the events file (no series, no universe)
-    data      the data side: LB residual, sieve order and fit, MZ_t at -7 and at
+              and S1-S4; reads only the events file (no series, no universe)
+    data      the data side: the LB residual u_hat and the series detrended under the
+              null u_tilde (ppp_sieve.null_residual), the sieve order and fit (on
+              u_tilde), MZ_t at -7 and at
               cbar_half, the band c_{h,i}, rho_{h,i}, the guards and the IRF
-              half-lives, p_MP, GBP's general-to-specific order, R_hat and CD
+              half-lives, p_CM (the BIC order of q minus its mean: the own order of
+              the constant-mean model CM of Section S4.6 of the supplement), the
+              general-to-specific order of GBP's E sieve regression (ppp_sieve.gs_order
+              on u_tilde; read by
+              mlb/ppp_half_lives.py for its cells LB_gs and CM_gs), the sample of R_hat
+              (rhat_sample.csv) and CD
     null      columns (II) and (III), the size of (I), the i.i.d. null (E)
     bb        Berger-Boos (E)
     power     the band: the main arm, the i.i.d. and stationary arms, the irf and
               unscaled arms, the power of (III) (E)
-    joint     the law of K per universe, h (or H0) and kappa
+    joint     the law of K per universe, h (or H0) and w
     sets      the per-set rows (reads the half-lives' output too)
-    readings  K_obs, the Holm/Bonferroni-adjusted p (II), P(K >= 1) under H0, and the
-              half-life medians, counts and collapses, from the outputs above
+    readings  the summary values: K_obs, the Holm/Bonferroni-adjusted p (II),
+              P(K >= 1) under H0, and the half-life medians, counts and collapses, from
+              ppp_null.csv, ppp_count_law.csv and the half-lives' hl_cells.csv
 
     python mlb/ppp_application.py --stage design --out-dir DIR
     python mlb/ppp_application.py --stage null --out-dir DIR \\
         --work WORKDIR --jobs 10
 
-A stage writes its outputs only after its checks and the ledger check have passed.
+A stage writes its outputs only after its checks and the seed-list check have passed.
 
 RULES:
   * Work items are keyed by (currency, configuration): rows of two sets that share a
@@ -35,7 +45,8 @@ RULES:
   * Every per-currency object runs for the nine candidates; aggregates for N8 (main)
     and N9 (sensitivity), read from inputs/ppp_sweep/sweep_gates.csv. The panel is
     inputs/ppp_panel.csv.
-  * Sieve: ppp_sieve (p = 0..10 lagged differences with a constant; BIC on the common
+  * Sieve: ppp_sieve, fitted to u_tilde, the series detrended under the null
+    (p = 0..10 lagged differences with a constant; BIC on the common
     sample t = 11..51; smallest p on a tie; p = 0 legal; re-selected per
     configuration). V_hat with s^2 = SSR / (n - k).
   * Draws: replication r of item w is np.random.default_rng(seed0(w) + r),
@@ -86,26 +97,27 @@ RULES:
     aligned by year on their common sample (the years at which every one of them has a
     residual), estimated once per universe and restricted to the currencies kept at
     each h; positive definiteness asserted.
-    R(kappa) = (1 - kappa) I + kappa R_hat, kappa = 0, 0.5, 1. Replication r:
-    standard_normal((T + BURN, N)) @ chol(R(kappa)).T; the stationary arm draws
+    R(w) = (1 - w) I + w R_hat, w = 0, 0.5, 1 (Section S4.2 of the supplement). Replication r:
+    standard_normal((T + BURN, N)) @ chol(R(w)).T; the stationary arm draws
     sum(p_i + 1) further normals after them, from the joint stationary law (one
     discrete Lyapunov equation on the stacked states, innovation covariance
-    R(kappa) kron e1 e1'). K_obs is the number of (II) rejections on the data among the
+    R(w) kron e1 e1'). K_obs is the number of (II) rejections on the data among the
     currencies in the joint. The two arms are common random numbers.
   * CD and rho-bar on Delta u_hat (E) and on e_hat of every currency of the universe
     over their common sample.
   * Readings: the median of N half-lives is the middle value, or for even N the mean of
     the two middle values (inf if either is inf); an LB interval meets [3, 5] iff
-    hl_lo <= 5 and hl_hi >= 3; unbounded iff hl_hi = inf; collapse (strict) iff
-    k_hi(MP) >= 200 and k_hi(LB) <= 199; Holm and Bonferroni adjust p (II) over the
-    universe's currencies with a verdict.
+    hl_lo <= 5 and hl_hi >= 3; unbounded iff hl_hi = inf; collapse (strict) iff the CM
+    interval is unbounded above and the LB interval is bounded, that is
+    k_hi(CM) >= 200 and k_hi(LB) <= 199 (the nodes are alpha_k = k / 200); Holm and
+    Bonferroni adjust p (II) over the universe's currencies with a verdict.
   * Sign check of the null draws: the first two E currencies with p_hat >= 1 (those
     that exist; "not applicable" if none), their first 2,000 draws (or R if fewer)
     recomputed with phi_hat from -q, to 1e-9.
   * --work (the item store) is required by the stages null, bb, power and joint.
   * Monte Carlo consistency checks (a failure stops the run): the Berger-Boos center
     within 4 combined se of p (II); the joint marginals against the band's powers (and
-    5% under H0) by z-tests at a Bonferroni 0.1% family level; at kappa = 0 the law of
+    5% under H0) by z-tests at a Bonferroni 0.1% family level; at w = 0 the law of
     K against the Poisson binomial of its marginals (chi-square, p > 1e-4).
 """
 from __future__ import annotations
@@ -442,7 +454,7 @@ class Store:
         self.fp = fingerprint
         self.jobs = jobs
         self.stage = stage
-        self.ledger = []
+        self.consumed = []
         if self.dir:
             os.makedirs(self.dir, exist_ok=True)
 
@@ -452,10 +464,10 @@ class Store:
     def get(self, item, arms, R, sim, spec, consume=True):
         """sim(R, jobs) -> the item's (R, ...) array; spec: the repr of every
         parameter of its arms. consume=False reads an earlier stage's item without
-        recording it in this stage's ledger."""
+        recording it in this stage's seed list (self.consumed)."""
         if consume:
             for arm in arms:
-                self.ledger.append((item, self.stage, arm))
+                self.consumed.append((item, self.stage, arm))
         arr = None
         if self.dir and os.path.exists(self.path(item)):
             with np.load(self.path(item)) as z:
@@ -479,7 +491,7 @@ class Store:
 
 # ================================================================== the data
 def configurations():
-    """{(set, currency): bp} over the candidates and E, S1-S5 (bp () = no design)."""
+    """{(set, currency): bp} over the candidates and E, S1-S4 (bp () = no design)."""
     rows = RE.load()
     return {(s, c): tuple(RE.configuration(rows, c, s)[1])
             for c in A.CANDIDATES for s in A.SETS}
@@ -543,16 +555,16 @@ def synthetic_panel():
 
 
 def universes(synthetic):
-    """(N8, N9) from sweep_gates.csv: C4 and C6 at 5% for the main set; the 1% set
+    """(N8, N9) from sweep_gates.csv: C5 and C6 at 5% for the main set; the 1% set
     (equal to the set without C6) for the sensitivity; asserted against N8 and N9."""
     if synthetic:
         return N8, N9
     rows = [r for r in read_csv(SWEEP) if r.get("kappa2", "") != ""]
     main = tuple(sorted(r["currency"] for r in rows
-                        if r["C4_5"] == "1" and r["C6_5"] == "1"))
+                        if r["C5_5"] == "1" and r["C6_5"] == "1"))
     one = tuple(sorted(r["currency"] for r in rows
-                       if r["C4_1"] == "1" and r["C6_1"] == "1"))
-    noc6 = tuple(sorted(r["currency"] for r in rows if r["C4_5"] == "1"))
+                       if r["C5_1"] == "1" and r["C6_1"] == "1"))
+    noc6 = tuple(sorted(r["currency"] for r in rows if r["C5_5"] == "1"))
     assert main == N8 and one == N9 and noc6 == N9, (main, one, noc6)
     return main, one
 
@@ -571,10 +583,11 @@ def band_entry(h, fit):
 def cell_fit(q, bp, cbar_half):
     """Everything the data side needs for one (currency, configuration) cell."""
     assert len(bp) >= 1 and all(1 <= b <= T - 1 for b in bp), bp
-    u = S.lb_residual(q, bp)
-    p, bics = S.bic_order(u)
-    fit = S.sieve_fit(u, p, START_YEAR)
-    return dict(bp=tuple(bp), u=u, p=p, bics=bics, fit=fit,
+    u = S.lb_residual(q, bp)             # u_hat (OLS): the CD on its differences
+    ut = S.null_residual(q, bp)          # u_tilde (GLS at a-bar = 1): step 2's sieve
+    p, bics = S.bic_order(ut)
+    fit = S.sieve_fit(ut, p, START_YEAR)
+    return dict(bp=tuple(bp), u=u, ut=ut, p=p, bics=bics, fit=fit,
                 mzt_m7=observed(q, bp, CBAR), mzt_half=observed(q, bp, cbar_half),
                 cbar_half=cbar_half, band={h: band_entry(h, fit) for h in H})
 
@@ -585,7 +598,7 @@ def read_cbar(out_dir):
 
 
 class Data:
-    """The data side, recomputed identically by every stage (< 1 s)."""
+    """The data side, recomputed identically by every stage after 'design'."""
 
     def __init__(self, out_dir, synthetic=False, sign=1.0):
         self.synthetic = synthetic
@@ -600,9 +613,9 @@ class Data:
         got = {(c, b) for (s, c), b in self.conf.items() if b}
         assert got == set(A.CELLS), "the events' designs differ from the registry"
         self.N8, self.N9 = universes(synthetic)
-        self.pmp = {c: S.bic_order(self.q[c] - self.q[c].mean())[0]
+        self.pcm = {c: S.bic_order(self.q[c] - self.q[c].mean())[0]
                     for c in A.CANDIDATES}
-        self.pgs = {"GBP": S.gs_order(self.cell("E", "GBP")["u"])}
+        self.pgs = {"GBP": S.gs_order(self.cell("E", "GBP")["ut"])}
 
     def cell(self, s, c):
         bp = self.conf[(s, c)]
@@ -658,7 +671,7 @@ def _cbar_one(bp):
     last = None
     for lo, hi in CBAR_BRACKETS:
         try:
-            cb, bT = ee.half_power_point(T, lam, bracket=(lo, hi), xtol=CBAR_XTOL)
+            cb, bT = ee.tangency_point(T, lam, bracket=(lo, hi), xtol=CBAR_XTOL)
             return dict(bp=bp, lam=lam, cbar=cb, bT=bT, lo=lo, hi=hi)
         except ValueError as e:  # no sign change in the bracket
             last = e
@@ -710,7 +723,7 @@ def stage_data(D, out_dir):
                      phi="|".join(repr(float(v)) for v in f["phi"]),
                      sum_phi=f["sum_phi"], flag09=f["flag09"], max_root=f["max_root"],
                      stationary=f["stationary"],
-                     p_hat_mp=D.pmp[c] if s == "E" else "",
+                     p_hat_cm=D.pcm[c] if s == "E" else "",
                      p_gs=D.pgs.get(c, "") if s == "E" else "")
             d.update({f"bic_{p}": x["bics"][p] for p in range(S.K_MAX_BIC + 1)})
             diag.append(d)
@@ -728,7 +741,7 @@ def stage_data(D, out_dir):
     write_csv(os.path.join(out_dir, "ppp_ar_diagnostic.csv"),
               ["set", "currency", "tau", "break_pos", "m", "cfg", "status",
                "p_hat_lagdiff"] + [f"bic_{p}" for p in range(S.K_MAX_BIC + 1)]
-              + ["phi", "sum_phi", "flag09", "max_root", "stationary", "p_hat_mp",
+              + ["phi", "sum_phi", "flag09", "max_root", "stationary", "p_hat_cm",
                  "p_gs"], diag)
     write_csv(os.path.join(out_dir, "ppp_statistics.csv"),
               ["set", "currency", "tau", "break_pos", "m", "cfg", "status",
@@ -1221,7 +1234,7 @@ def stage_joint(D, store, out_dir, scale, nulls, power_rows):
                     st = k_stats(mz, cvs, K_obs)
                     kb = k_blocks(mz, cvb_all, use, K_obs, R)
                     ses = {k: block_se(kb[k]) for k in K_KEYS}
-                    row = dict(universe=uname, h=hk, kappa=kl, arm=arm, N=len(cu),
+                    row = dict(universe=uname, h=hk, w=kl, arm=arm, N=len(cu),
                                currencies="|".join(cu), K_obs=K_obs, R=R,
                                EK=st["EK"], EK_se=ses["EK"][2], P0=st["P0"],
                                P0_se=ses["P0"][2], P0_se_binom=np.sqrt(
@@ -1235,11 +1248,11 @@ def stage_joint(D, store, out_dir, scale, nulls, power_rows):
                                n_nan=int(np.sum(~np.isfinite(mz))))
                     out.append(row)
                     for i, c in enumerate(cu):
-                        marg_rows.append(dict(universe=uname, h=hk, kappa=kl, arm=arm,
+                        marg_rows.append(dict(universe=uname, h=hk, w=kl, arm=arm,
                                               currency=c, rate=float(st["marg"][i])))
     check_joint(out, marg_rows, power_rows, R)
     write_csv(os.path.join(out_dir, "ppp_count_law.csv"),
-              ["universe", "h", "kappa", "arm", "N", "currencies", "K_obs", "R", "EK",
+              ["universe", "h", "w", "arm", "N", "currencies", "K_obs", "R", "EK",
                "EK_se", "P0", "P0_se", "P0_se_binom", "P_le_Kobs", "P_le_Kobs_se",
                "P_le_Kobs_se_binom", "P_ge1", "P_ge1_se", "P_ge_Kobs", "P_ge_Kobs_se",
                "pmf", "n_nan"], out)
@@ -1248,7 +1261,7 @@ def stage_joint(D, store, out_dir, scale, nulls, power_rows):
 
 def check_joint(out, marg_rows, power_rows, R):
     """The marginals of the joint draws against the band's powers (h) and 5% (H0): a
-    z-test at a Bonferroni 0.1% family level; at kappa = 0 the law of K against the
+    z-test at a Bonferroni 0.1% family level; at w = 0 the law of K against the
     Poisson binomial of its own marginals (chi-square, p > 1e-4)."""
     pw = {(r["currency"], r["h"]): (r["power"], r["se"]) for r in power_rows
           if r.get("arm") == "main" and r.get("status") == "ok"}
@@ -1263,13 +1276,13 @@ def check_joint(out, marg_rows, power_rows, R):
             b, seb = pw[(m["currency"], m["h"])]
         z = (a - b) / np.sqrt(a * (1 - a) / R + seb ** 2)
         if abs(z) > zc:
-            bad.append((m["universe"], m["h"], m["kappa"], m["currency"], z))
+            bad.append((m["universe"], m["h"], m["w"], m["currency"], z))
     if bad:
         raise SystemExit(f"joint check: marginals {bad}")
     for r in out:
-        if r["kappa"] != "0":
+        if r["w"] != "0":
             continue
-        rates = [m["rate"] for m in marg_rows if (m["universe"], m["h"], m["kappa"],
+        rates = [m["rate"] for m in marg_rows if (m["universe"], m["h"], m["w"],
                                                   m["arm"]) == (r["universe"], r["h"],
                                                                 "0", r["arm"])]
         ind = independence_pmf(rates)
@@ -1280,7 +1293,7 @@ def check_joint(out, marg_rows, power_rows, R):
         dof = int(keep.sum()) - 1
         p = float(stats.chi2.sf(chi, dof)) if dof > 0 else 1.0
         if p <= 1e-4:
-            raise SystemExit(f"joint check: kappa = 0 law {r['universe']} {r['h']} "
+            raise SystemExit(f"joint check: w = 0 law {r['universe']} {r['h']} "
                              f"{r['arm']}: chi2 {chi}, dof {dof}")
 
 
@@ -1327,8 +1340,8 @@ def stage_sets(D, out_dir):
             for k in CELL_FIELDS[3:]:
                 row[k] = n.get(k, "")
             lb = hl.get(("LB", c, cfg_label(bp), str(x["p"])))
-            mp = hl.get(("MP", c, "", str(x["p"])))
-            for tag, r in (("LB", lb), ("MP", mp)):
+            mp = hl.get(("CM", c, "", str(x["p"])))
+            for tag, r in (("LB", lb), ("CM", mp)):
                 for k in HL_FIELDS:
                     row[f"{tag}_{k}"] = r[k] if r else ""
             if lb and mp:
@@ -1338,7 +1351,7 @@ def stage_sets(D, out_dir):
                                           and float(lb["hl_hi"]) >= 3)
             key = (c, bp)
             vals = tuple(fmt(row.get(k, "")) for k in CELL_FIELDS + tuple(
-                f"{t}_{k}" for t in ("LB", "MP") for k in HL_FIELDS))
+                f"{t}_{k}" for t in ("LB", "CM") for k in HL_FIELDS))
             if key in seen and seen[key] != vals:
                 raise SystemExit(f"sets: the rows of {key} differ between sets")
             seen[key] = vals
@@ -1352,7 +1365,7 @@ def stage_sets(D, out_dir):
     cols = ["set", "currency", "tau", "break_pos", "status", "cfg", "p_hat", "phi",
             "mzt_I", "reject_I", "cv_II", "p_II", "p_II_se", "reject_II", "size_I",
             "size_I_se", "cbar_half", "mzt_III", "cv_III", "p_III", "p_III_se",
-            "reject_III"] + [f"{t}_{k}" for t in ("LB", "MP") for k in HL_FIELDS] + [
+            "reject_III"] + [f"{t}_{k}" for t in ("LB", "CM") for k in HL_FIELDS] + [
                 "collapse", "LB_meets_3_5", "reject_II_differs_from_E",
                 "collapse_differs_from_E", "LB_meets_3_5_differs_from_E"]
     write_csv(os.path.join(out_dir, "ppp_sets.csv"), cols, rows)
@@ -1388,14 +1401,14 @@ def hl_readings(cells, univ, scheme):
                 if r["scheme"] == scheme and r["model"] == model
                 and f"{model}@E" in r["specs"].split("|")}
 
-    lb, mp = pick("LB"), pick("MP")
+    lb, mp = pick("LB"), pick("CM")
     f = float
     out = dict(median_hl_mu_LB=median_inf([lb[c]["hl_mu"] for c in univ]),
-               median_hl_mu_MP=median_inf([mp[c]["hl_mu"] for c in univ]),
+               median_hl_mu_CM=median_inf([mp[c]["hl_mu"] for c in univ]),
                LB_meet_3_5=sum(f(lb[c]["hl_lo"]) <= 5 and f(lb[c]["hl_hi"]) >= 3
                                for c in univ),
                LB_unbounded=sum(int(lb[c]["k_hi"]) >= 200 for c in univ),
-               MP_unbounded=sum(int(mp[c]["k_hi"]) >= 200 for c in univ),
+               CM_unbounded=sum(int(mp[c]["k_hi"]) >= 200 for c in univ),
                collapse=sum(int(mp[c]["k_hi"]) >= 200 and int(lb[c]["k_hi"]) <= 199
                             for c in univ))
     return out
@@ -1404,9 +1417,9 @@ def hl_readings(cells, univ, scheme):
 def stage_readings(D, out_dir):
     rows = []
 
-    def add(universe, reading, value, se="", h="", kappa="", arm="", scheme="",
+    def add(universe, reading, value, se="", h="", w="", arm="", scheme="",
             K_obs="", N="", currencies=""):
-        rows.append(dict(universe=universe, reading=reading, h=h, kappa=kappa, arm=arm,
+        rows.append(dict(universe=universe, reading=reading, h=h, w=w, arm=arm,
                          scheme=scheme, value=value, se=se, K_obs=K_obs, N=N,
                          currencies=currencies))
 
@@ -1426,14 +1439,14 @@ def stage_readings(D, out_dir):
         for r in law:
             if r["universe"] != uname or r["h"] != "H0":
                 continue
-            kw = dict(h=r["h"], kappa=r["kappa"], arm=r["arm"], K_obs=int(r["K_obs"]),
+            kw = dict(h=r["h"], w=r["w"], arm=r["arm"], K_obs=int(r["K_obs"]),
                       N=int(r["N"]), currencies=r["currencies"])
             add(uname, "P_ge1_H0", float(r["P_ge1"]), float(r["P_ge1_se"]), **kw)
         for scheme in A.SCHEMES:
             for k, v in hl_readings(cells, univ, scheme).items():
                 add(uname, k, v, scheme=scheme)
     write_csv(os.path.join(out_dir, "readings.csv"),
-              ["universe", "reading", "h", "kappa", "arm", "scheme", "value", "se",
+              ["universe", "reading", "h", "w", "arm", "scheme", "value", "se",
                "K_obs", "N", "currencies"], rows)
     return rows
 
@@ -1445,18 +1458,19 @@ def load_nulls(D, store, scale):
             for c in A.CANDIDATES}
 
 
-def check_ledgers(work, store):
-    """Every item consumed by every stage run so far (the union of the ledgers):
-    listed in the registry, disjoint, above tab:cv, and read only by whitelisted
-    arms."""
-    led = [tuple(x) for x in store.ledger]
+def check_consumers(work, store):
+    """Every item consumed by every stage run so far (the union of the stages' seed
+    lists): listed in the seed list of mlb/app_seeds.py, with disjoint seed intervals
+    above the seeds of critical_values_blocks.py, and read by more than one arm only
+    where app_seeds.CRN_WHITELIST allows it."""
+    led = [tuple(x) for x in store.consumed]
     if work:
         import glob
-        with open(os.path.join(work, f"ledger_{store.stage}.json"), "w",
+        with open(os.path.join(work, f"consumers_{store.stage}.json"), "w",
                   encoding="utf-8", newline="\n") as fh:
-            json.dump(store.ledger, fh)
+            json.dump(store.consumed, fh)
         led = []
-        for f in sorted(glob.glob(os.path.join(work, "ledger_*.json"))):
+        for f in sorted(glob.glob(os.path.join(work, "consumers_*.json"))):
             led += [tuple(x) for x in json.load(open(f, encoding="utf-8"))]
     if led:
         A.assert_disjoint({it: A.item_R(it) for it, _, _ in led})
@@ -1475,7 +1489,7 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=1)
     a = ap.parse_args(argv)
     os.makedirs(a.out_dir, exist_ok=True)
-    scale = 1
+    scale = 1  # the stages draw R // scale replications per item: here the full R
     for R in (R_NULL, R_BB, R_ALT, R_JOINT):
         assert R % scale == 0 and (R // scale) % 8 == 0 and (R // scale) % 20 == 0
     t0 = time.time()
@@ -1509,9 +1523,9 @@ def main(argv=None):
         stage_sets(D, a.out_dir)
     elif a.stage == "readings":
         stage_readings(D, a.out_dir)
-    n = check_ledgers(a.work, store)
+    n = check_consumers(a.work, store)
     finalize()
-    print(f"stage {a.stage}: {time.time() - t0:.1f}s; {n} consumers in the ledgers",
+    print(f"stage {a.stage}: {time.time() - t0:.1f}s; {n} consumers in the seed lists",
           flush=True)
     return 0
 
